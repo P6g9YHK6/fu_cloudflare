@@ -3,9 +3,11 @@
 Bypass Cloudflare protection for RSS feeds using FlareSolverr.
 
 [![Challenges Solved](https://img.shields.io/github/downloads/P6g9YHK6/fu_cloudflare/usage-counter/total?label=challenges%20solved)](https://github.com/P6g9YHK6/fu_cloudflare/releases/tag/usage-counter)
+>
+<img width="1140" height="773" alt="image" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
+<img width="1130" height="523" alt="image" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
 
-<img width="803" height="847" alt="image" src="https://github.com/user-attachments/assets/01953e77-b860-46d9-8628-35d52aef9a50" />
-<img width="493" height="279" alt="image" src="https://github.com/user-attachments/assets/68c01ae6-2a2c-41ac-89cb-ddba9a7ded92" />
+<img width="718" height="580" alt="image" src="https://github.com/user-attachments/assets/204946c1-1bd9-4a5f-8a80-3566bc115120" />
 
 ## Features
 
