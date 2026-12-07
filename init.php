@@ -260,7 +260,7 @@ class Fu_Cloudflare extends Plugin {
 				</div>
 				<div id='fu_reset_stats_result'></div>
 
-				<h4><?= __('Scan All Feeds') ?> <?= $this->help_icon('Checks every feed in the database for Cloudflare via a quick HTTP request. Shows HTTP code, challenge detection, historical challenge count, and override status.') ?></h4>
+				<h4><?= __('Scan All Feeds') ?> <?= $this->help_icon('Checks every feed in the database for Cloudflare via a quick HTTP request. Shows HTTP code, challenge detection, per-feed counters since last reset (challenged, OK, errors, ratelimited, direct = probe found no challenge so FlareSolverr was skipped), and override status.') ?></h4>
 				<p class='text-muted'><?= __('Check all feeds for Cloudflare challenges. Feeds returning a challenge can then be enabled in their feed editor.') ?></p>
 				<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.scanFeeds()'>
 					<?= __('Scan Now') ?>
@@ -670,6 +670,7 @@ class Fu_Cloudflare extends Plugin {
 					$this->increment_challenge_count($feed);
 					Debug::log("fu_cloudflare: probe detected Cloudflare on feed $feed", Debug::LOG_VERBOSE);
 				} else {
+					$this->increment_nochallenge_count($feed);
 					Debug::log("fu_cloudflare: probe clean for feed $feed, returning directly", Debug::LOG_VERBOSE);
 					return $probe_body;
 				}
@@ -692,7 +693,7 @@ class Fu_Cloudflare extends Plugin {
 		}
 
 		Debug::log("fu_cloudflare: fetching feed $feed via FlareSolverr...", Debug::LOG_VERBOSE);
-		$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua);
+		$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua, $feed);
 
 		$retry_count = (int)$this->host->get($this, "retry_count", 5);
 		$retry_on_failure = $this->host->get($this, "retry_on_failure", "1") === "1";
@@ -716,7 +717,7 @@ class Fu_Cloudflare extends Plugin {
 
 				$delay = $this->get_retry_delay($attempt);
 				sleep($delay);
-				$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua);
+				$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua, $feed);
 				if ($backup_timeout !== null) {
 					$this->host->set($this, "max_timeout", $backup_timeout);
 				}
@@ -728,7 +729,7 @@ class Fu_Cloudflare extends Plugin {
 		}
 
 		if (!empty($result['success']) && !$this->is_cloudflare_challenge($result['data'])) {
-			$this->increment_stat('stats_requests_ok');
+			$this->increment_stat('stats_requests_ok', $feed);
 			$this->ping_usage_counter();
 			Debug::log("fu_cloudflare: FlareSolverr OK (" . strlen($result['data']) . " bytes) for feed $feed", Debug::LOG_VERBOSE);
 			$this->store_feed_cookies($feed, $result);
@@ -736,11 +737,11 @@ class Fu_Cloudflare extends Plugin {
 		}
 
 		if ($this->is_cloudflare_challenge($result['data'])) {
-			$this->increment_stat('stats_requests_challenge');
+			$this->increment_stat('stats_requests_challenge', $feed);
 			$this->increment_challenge_count($feed);
 			Debug::log("fu_cloudflare: FlareSolverr returned a challenge for feed $feed", Debug::LOG_VERBOSE);
 		} else {
-			$this->increment_stat('stats_requests_failed');
+			$this->increment_stat('stats_requests_failed', $feed);
 			Debug::log("fu_cloudflare: FlareSolverr failed for feed $feed", Debug::LOG_VERBOSE);
 		}
 
@@ -748,9 +749,9 @@ class Fu_Cloudflare extends Plugin {
 			Debug::log("fu_cloudflare: session error, trying fresh session...", Debug::LOG_VERBOSE);
 			$this->host->set($this, $this->get_session_key($feed), "");
 			$session = $this->get_session($flaresolverr_url, $feed);
-			$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua);
+			$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua, $feed);
 			if (!empty($result['success']) && !$this->is_cloudflare_challenge($result['data'])) {
-				$this->increment_stat('stats_requests_ok');
+				$this->increment_stat('stats_requests_ok', $feed);
 				$this->ping_usage_counter();
 				$this->store_feed_cookies($feed, $result);
 				return $result['data'];
@@ -813,9 +814,22 @@ class Fu_Cloudflare extends Plugin {
 		return false;
 	}
 
-	private function increment_stat($key) {
+	private function increment_stat($key, $feed = null) {
 		$val = (int)$this->host->get($this, $key, 0);
 		$this->host->set($this, $key, $val + 1);
+		if ($feed !== null) {
+			$this->increment_feed_stat($feed, str_replace('stats_requests_', '', $key));
+		}
+	}
+
+	private function increment_feed_stat($feed, $key) {
+		$map = json_decode($this->host->get($this, "stats_per_feed", "{}"), true) ?: [];
+		$map[(string)$feed][$key] = ($map[(string)$feed][$key] ?? 0) + 1;
+		$this->host->set($this, "stats_per_feed", json_encode($map));
+	}
+
+	private function increment_nochallenge_count($feed) {
+		$this->increment_feed_stat($feed, 'nochallenge');
 	}
 
 	private function ping_usage_counter() {
@@ -854,6 +868,7 @@ class Fu_Cloudflare extends Plugin {
 			$this->host->set($this, $k, 0);
 		}
 		$this->host->set($this, "challenges_per_feed", "{}");
+		$this->host->set($this, "stats_per_feed", "{}");
 		echo json_encode(["success" => true]);
 	}
 
@@ -878,6 +893,10 @@ class Fu_Cloudflare extends Plugin {
 		$challenge_map = json_decode($this->host->get($this, "challenges_per_feed", "{}"), true) ?: [];
 		unset($challenge_map[(string)$feed_id]);
 		$this->host->set($this, "challenges_per_feed", json_encode($challenge_map));
+
+		$stats_map = json_decode($this->host->get($this, "stats_per_feed", "{}"), true) ?: [];
+		unset($stats_map[(string)$feed_id]);
+		$this->host->set($this, "stats_per_feed", json_encode($stats_map));
 
 		$this->host->set($this, "cookies_$feed_id", "");
 		$this->host->set($this, "ua_$feed_id", "");
@@ -997,6 +1016,7 @@ class Fu_Cloudflare extends Plugin {
 		$enabled_feeds = $this->host->get_array($this, "enabled_feeds");
 		$excluded_feeds = $this->host->get_array($this, "excluded_feeds");
 		$challenge_map = json_decode($this->host->get($this, "challenges_per_feed", "{}"), true) ?: [];
+		$stats_map = json_decode($this->host->get($this, "stats_per_feed", "{}"), true) ?: [];
 		$sth = $this->pdo->query("SELECT id, title, feed_url FROM ttrss_feeds ORDER BY title");
 
 		$multi = curl_multi_init();
@@ -1018,6 +1038,7 @@ class Fu_Cloudflare extends Plugin {
 				'already_enabled' => in_array($row['id'], $enabled_feeds),
 				'excluded' => in_array($row['id'], $excluded_feeds),
 				'challenge_count' => $challenge_map[(string)$row['id']] ?? 0,
+				'stats' => $stats_map[(string)$row['id']] ?? [],
 			];
 		}
 
@@ -1043,6 +1064,10 @@ class Fu_Cloudflare extends Plugin {
 				'already_enabled' => $info['already_enabled'],
 				'excluded' => $info['excluded'],
 				'challenge_count' => $info['challenge_count'],
+				'ok_count' => $info['stats']['ok'] ?? 0,
+				'failed_count' => $info['stats']['failed'] ?? 0,
+				'ratelimited_count' => $info['stats']['ratelimited'] ?? 0,
+				'nochallenge_count' => $info['stats']['nochallenge'] ?? 0,
 			];
 		}
 
@@ -1050,7 +1075,7 @@ class Fu_Cloudflare extends Plugin {
 		echo json_encode(["success" => true, "feeds" => $results]);
 	}
 
-	private function fetch_with_rate_limit($url, $flaresolverr_url, $session = null, $cookies = [], $ua = '') {
+	private function fetch_with_rate_limit($url, $flaresolverr_url, $session = null, $cookies = [], $ua = '', $feed = null) {
 		$this->last_fetch_error = null;
 		if ($this->acquire_flaresolverr_slot()) {
 			$result = $this->fetch_via_flaresolverr($url, $flaresolverr_url, $session, $cookies, $ua);
@@ -1069,7 +1094,7 @@ class Fu_Cloudflare extends Plugin {
 			$this->last_fetch_error = $result;
 		} else {
 			$this->last_fetch_error = ['session_error' => false, 'error' => 'rate_limit'];
-			$this->increment_stat('stats_requests_ratelimited');
+			$this->increment_stat('stats_requests_ratelimited', $feed);
 		}
 		return ['success' => false];
 	}

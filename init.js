@@ -108,7 +108,7 @@ Plugins.Fu_Cloudflare = {
 
 				if (result.success && result.feeds) {
 					var html = "<table class='prefFeedList' style='width: auto'>" +
-						"<tr><th>Feed</th><th>HTTP</th><th>Challenge</th><th>Challenged</th><th>Override</th></tr>";
+						"<tr><th>Feed</th><th>HTTP</th><th>Challenge</th><th>Challenged</th><th>OK</th><th>Errors</th><th>Ratelimited</th><th>Direct</th><th>Override</th></tr>";
 
 					for (var i = 0; i < result.feeds.length; i++) {
 						var f = result.feeds[i];
@@ -131,6 +131,10 @@ Plugins.Fu_Cloudflare = {
 							"<td>" + f.http_code + "</td>" +
 							"<td>" + challenge + "</td>" +
 							"<td>" + challenged + "</td>" +
+							"<td>" + f.ok_count + "</td>" +
+							"<td>" + (f.failed_count > 0 ? "<span class='text-error'>" + f.failed_count + "</span>" : "0") + "</td>" +
+							"<td>" + f.ratelimited_count + "</td>" +
+							"<td>" + f.nochallenge_count + "</td>" +
 							"<td>" + status + "</td>" +
 							"</tr>";
 					}
