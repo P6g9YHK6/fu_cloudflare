@@ -1,5 +1,8 @@
 # fu_cloudflare
 
+> [!NOTE]
+> This project is feature complete. No activity on the repo does not mean it's dead, just that there is nothing more to do. If something needs changing, please [open an issue](https://github.com/P6g9YHK6/fu_cloudflare/issues).
+
 Bypass Cloudflare protection for RSS feeds using FlareSolverr.
 
 [![Challenges Solved](https://img.shields.io/github/downloads/P6g9YHK6/fu_cloudflare/usage-counter/total?label=challenges%20solved)](https://github.com/P6g9YHK6/fu_cloudflare/releases/tag/usage-counter)
