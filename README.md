@@ -1,12 +1,15 @@
 # fu_cloudflare
 
+[![CI](https://github.com/P6g9YHK6/fu_cloudflare/actions/workflows/ci.yml/badge.svg)](https://github.com/P6g9YHK6/fu_cloudflare/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/P6g9YHK6/fu_cloudflare?sort=semver&filter=v*&label=version)](https://github.com/P6g9YHK6/fu_cloudflare/tags)
+[![Challenges Solved](https://img.shields.io/github/downloads/P6g9YHK6/fu_cloudflare/usage-counter/total?label=challenges%20solved)](https://github.com/P6g9YHK6/fu_cloudflare/releases/tag/usage-counter)
+[![License](https://img.shields.io/github/license/P6g9YHK6/fu_cloudflare)](LICENSE)
+
+Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSolverr.
+
 > [!NOTE]
 > This project is feature complete. No activity on the repo does not mean it's dead, just that there is nothing more to do. If something needs changing, please [open an issue](https://github.com/P6g9YHK6/fu_cloudflare/issues).
 
-Bypass Cloudflare protection for RSS feeds using FlareSolverr.
-
-[![Challenges Solved](https://img.shields.io/github/downloads/P6g9YHK6/fu_cloudflare/usage-counter/total?label=challenges%20solved)](https://github.com/P6g9YHK6/fu_cloudflare/releases/tag/usage-counter)
->
 <img width="1140" height="773" alt="image" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
 <img width="1130" height="523" alt="image" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
 
@@ -75,27 +78,27 @@ if ($fu_cloudflare && method_exists($fu_cloudflare, 'is_flaresolverr_enabled') &
     if ($result !== false && !$fu_cloudflare->is_cloudflare_challenge($result)) {
         // $result is the fetched body, bypassed via FlareSolverr if needed
     } else {
-        // still blocked or fu_cloudflare unavailable — fall back to your own normal fetch
+        // still blocked or fu_cloudflare unavailable: fall back to your own normal fetch
     }
 } else {
-    // fu_cloudflare not installed/enabled — fall back to your own normal fetch
+    // fu_cloudflare not installed/enabled: fall back to your own normal fetch
 }
 ```
 
 Available methods:
 
-- **`is_flaresolverr_enabled(): bool`** — whether fu_cloudflare is configured and not
+- **`is_flaresolverr_enabled(): bool`**: whether fu_cloudflare is configured and not
   globally disabled. Check this before calling the others.
-- **`fetch_url_via_flaresolverr(string $url): string|false`** — fetches `$url`, routing
+- **`fetch_url_via_flaresolverr(string $url): string|false`**: fetches `$url`, routing
   through FlareSolverr with the configured retries if needed. Falls back to a plain direct
   fetch if FlareSolverr isn't reachable or can't solve the challenge, so the return value
-  may still be a challenge page — always check it with `is_cloudflare_challenge()` before
+  may still be a challenge page: always check it with `is_cloudflare_challenge()` before
   trusting it. This method is independent of the per-feed include/exclude lists in the
   Feeds prefs tab (those only affect the feed-fetching hook); it's meant for one-off URLs.
-- **`is_url_cloudflare_challenged(string $url): bool`** — lightweight check (a plain HTTP
+- **`is_url_cloudflare_challenged(string $url): bool`**: lightweight check (a plain HTTP
   request, no FlareSolverr) for whether `$url` is currently behind a Cloudflare challenge.
   Useful to decide whether it's worth calling `fetch_url_via_flaresolverr()` at all.
-- **`is_cloudflare_challenge(string $data): bool`** — checks whether a response body looks
+- **`is_cloudflare_challenge(string $data): bool`**: checks whether a response body looks
   like an unsolved Cloudflare challenge page. Use it on the result of
   `fetch_url_via_flaresolverr()` (or your own fetch) to tell a real response apart from a
   block page.
@@ -110,7 +113,21 @@ Available methods:
 | **v3.5** | `6a70aa5` → `6cf5ccb` | UI card layout, per-feed challenge counters, help tooltips, URL validation, JSON save response, Notify.close fixes, session reset creates new session |
 | **v3.6** | `f57fe92` → | inter-plugin API: `is_flaresolverr_enabled()`, `is_url_cloudflare_challenged()`, `fetch_url_via_flaresolverr()`, public `is_cloudflare_challenge()` so other plugins can reuse the FlareSolverr connection |
 
+## Development
+
+CI runs `php -l` on PHP 8.2 to 8.4, `composer validate`, `node --check init.js` and actionlint. Locally:
+
+```
+php -l init.php && node --check init.js
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
 ## Acknowledgments
 
 - [Tiny Tiny RSS](https://tt-rss.org/)
 - [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr)
+
+## License
+
+[MPL-2.0](LICENSE)

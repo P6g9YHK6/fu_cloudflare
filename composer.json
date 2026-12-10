@@ -1,6 +1,7 @@
 {
-    "name": "P6g9YHK6/fu_cloudflare",
-    "description": "Bypass Cloudflare protection for RSS feeds using FlareSolverr",
+    "name": "p6g9yhk6/fu_cloudflare",
+    "description": "Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSolverr",
     "type": "ttrss-plugin",
+    "license": "MPL-2.0",
     "require": {}
 }
