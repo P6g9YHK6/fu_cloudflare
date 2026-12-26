@@ -135,8 +135,6 @@ Available methods:
 
 ## Version History
 
-Versions after v3.6 are on the [releases page](https://github.com/P6g9YHK6/fu_cloudflare/releases).
-
 | Tag | Range | Description |
 |---|---|---|
 | **v1** | `d3c76c9` → `8e368e3` | initial commit, bare minimum plugin scaffold |
