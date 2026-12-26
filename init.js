@@ -76,11 +76,11 @@ Plugins.Fu_Cloudflare = {
 					for (var i = 0; i < result.steps.length; i++) {
 						var s = result.steps[i];
 						var color = "#333";
-						if (s.step === "Error") color = "#d9534f";
-						else if (s.step === "Skipped") color = "#888";
-						else if (s.step === "Result" && s.detail.indexOf("FAILED") !== -1) color = "#d9534f";
-						else if (s.step === "Result" && s.detail.indexOf("WARNING") !== -1) color = "#f0ad4e";
-						else if (s.step === "Result" && s.detail.indexOf("SUCCESS") !== -1) color = "#5cb85c";
+						if (s.step === "Error") color = "#b02a26";
+						else if (s.step === "Skipped") color = "#666";
+						else if (s.step === "Result" && s.detail.indexOf("FAILED") !== -1) color = "#b02a26";
+						else if (s.step === "Result" && s.detail.indexOf("WARNING") !== -1) color = "#855700";
+						else if (s.step === "Result" && s.detail.indexOf("SUCCESS") !== -1) color = "#2b7a2b";
 						var label = "◆ " + s.step;
 						if (s.time !== undefined) label += " [" + s.time.toFixed(2) + "s]";
 						html += "<div style='color: " + color + "'>" +
@@ -159,8 +159,6 @@ Plugins.Fu_Cloudflare = {
 			}
 		});
 	},
-
-	// checkVersion: function() { ... }, // removed for production
 
 	testFlareSolverr: function() {
 		Notify.progress('Testing FlareSolverr...', true);
