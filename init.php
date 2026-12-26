@@ -260,7 +260,7 @@ class Fu_Cloudflare extends Plugin {
 				</div>
 				<div id='fu_reset_stats_result'></div>
 
-				<h4><?= __('Scan All Feeds') ?> <?= $this->help_icon('Checks every feed in the database for Cloudflare via a quick HTTP request. Shows HTTP code, challenge detection, per-feed counters since last reset (challenged, OK, errors, ratelimited, direct = probe found no challenge so FlareSolverr was skipped), and override status.') ?></h4>
+				<h4><?= __('Scan All Feeds') ?> <?= $this->help_icon('Checks every subscribed feed for Cloudflare via a quick HTTP request. Shows HTTP code, challenge detection, per-feed counters since last reset (challenged, OK, errors, ratelimited, direct = probe found no challenge so FlareSolverr was skipped), and override status.') ?></h4>
 				<p class='text-muted'><?= __('Check all feeds for Cloudflare challenges. Feeds returning a challenge can then be enabled in their feed editor.') ?></p>
 				<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.scanFeeds()'>
 					<?= __('Scan Now') ?>
@@ -1023,7 +1023,8 @@ class Fu_Cloudflare extends Plugin {
 		$excluded_feeds = $this->host->get_array($this, "excluded_feeds");
 		$challenge_map = json_decode($this->host->get($this, "challenges_per_feed", "{}"), true) ?: [];
 		$stats_map = json_decode($this->host->get($this, "stats_per_feed", "{}"), true) ?: [];
-		$sth = $this->pdo->query("SELECT id, title, feed_url FROM ttrss_feeds ORDER BY title");
+		$sth = $this->pdo->prepare("SELECT id, title, feed_url FROM ttrss_feeds WHERE owner_uid = ? ORDER BY title");
+		$sth->execute([$_SESSION['uid']]);
 
 		$multi = curl_multi_init();
 		$handles = [];
