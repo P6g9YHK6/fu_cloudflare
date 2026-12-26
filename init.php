@@ -1,7 +1,6 @@
 <?php
 class Fu_Cloudflare extends Plugin {
 
-	/** Set by scripts/release.sh. */
 	const VERSION = "3.6.0";
 
 	private $host;
