@@ -32,7 +32,7 @@ class Fu_Cloudflare extends Plugin {
 	// function resetVersionCheck(): void { ... }
 
 	private function load_feed_cookies($feed): array {
-		$mode = $this->host->get($this, "connection_mode", "persistent");
+		$mode = $this->host->get($this, "connection_mode", "cookies");
 		if ($mode !== 'cookies') return [[], ''];
 
 		$cookies_json = $this->host->get($this, "cookies_$feed", '');
@@ -42,7 +42,7 @@ class Fu_Cloudflare extends Plugin {
 	}
 
 	private function store_feed_cookies($feed, array $result): void {
-		$mode = $this->host->get($this, "connection_mode", "persistent");
+		$mode = $this->host->get($this, "connection_mode", "cookies");
 		if ($mode !== 'cookies') return;
 		$this->host->set($this, "cookies_$feed", json_encode($result['cookies'] ?? []));
 		$this->host->set($this, "ua_$feed", $result['user_agent'] ?? '');
