@@ -1,5 +1,12 @@
 Plugins.Fu_Cloudflare = {
 
+	// Titles and errors come from other servers
+	esc: function(text) {
+		var div = document.createElement("div");
+		div.innerText = text === undefined || text === null ? "" : text;
+		return div.innerHTML;
+	},
+
 	resetFlareSolverrSession: function() {
 		Notify.progress('Resetting FlareSolverr session...', true);
 
@@ -19,16 +26,16 @@ Plugins.Fu_Cloudflare = {
 					document.getElementById("fu_session_status").innerText = result.session ? "Active" : "None";
 					div.innerHTML = "<div class='notice alert alert-info'>" +
 						(result.session
-							? "<strong>Session created:</strong> " + result.session
+							? "<strong>Session created:</strong> " + Plugins.Fu_Cloudflare.esc(result.session)
 							: "<strong>" + result.message + "</strong>") +
 						"</div>";
 				} else {
 					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + result.error +
+						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
 						"</div>";
 				}
 			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + reply + "</div>";
+				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
@@ -77,7 +84,7 @@ Plugins.Fu_Cloudflare = {
 						var label = "◆ " + s.step;
 						if (s.time !== undefined) label += " [" + s.time.toFixed(2) + "s]";
 						html += "<div style='color: " + color + "'>" +
-							"<strong>" + label + ":</strong> " + s.detail +
+							"<strong>" + label + ":</strong> " + Plugins.Fu_Cloudflare.esc(s.detail) +
 							"</div>";
 					}
 				}
@@ -86,7 +93,7 @@ Plugins.Fu_Cloudflare = {
 
 				div.innerHTML = html;
 			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + reply + "</div>";
+				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
@@ -127,7 +134,7 @@ Plugins.Fu_Cloudflare = {
 							status = "<span class='text-muted'>Default</span>";
 						}
 						html += "<tr>" +
-							"<td>" + f.title + "</td>" +
+							"<td>" + Plugins.Fu_Cloudflare.esc(f.title) + "</td>" +
 							"<td>" + f.http_code + "</td>" +
 							"<td>" + challenge + "</td>" +
 							"<td>" + challenged + "</td>" +
@@ -144,11 +151,11 @@ Plugins.Fu_Cloudflare = {
 					div.innerHTML = html;
 				} else {
 					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						(result.error || "Scan failed.") +
+						Plugins.Fu_Cloudflare.esc(result.error || "Scan failed.") +
 						"</div>";
 				}
 			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + reply + "</div>";
+				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
@@ -173,16 +180,16 @@ Plugins.Fu_Cloudflare = {
 				if (result.success) {
 					div.innerHTML = "<div class='notice alert alert-info'>" +
 						"<strong>FlareSolverr is reachable!</strong> " +
-						"v" + result.version + ", " +
+						"v" + Plugins.Fu_Cloudflare.esc(result.version) + ", " +
 						result.time + "s response time" +
 						"</div>";
 				} else {
 					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + result.error +
+						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
 						"</div>";
 				}
 			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + reply + "</div>";
+				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
@@ -209,11 +216,11 @@ Plugins.Fu_Cloudflare = {
 					div.innerHTML = "";
 				} else {
 					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + result.error +
+						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
 						"</div>";
 				}
 			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + reply + "</div>";
+				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
