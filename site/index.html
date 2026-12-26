@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fu_cloudflare demo</title>
+<meta name="description" content="Try the settings of fu_cloudflare, a Tiny Tiny RSS plugin that gets feeds past Cloudflare with FlareSolverr. Runs in the page, nothing is sent.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://p6g9yhk6.github.io/fu_cloudflare/">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+<header>
+<h1>fu_cloudflare <span>demo</span></h1>
+<p>A Tiny Tiny RSS plugin that gets feeds past Cloudflare with FlareSolverr. Below is its real settings page with six made-up feeds. Nothing leaves this page, and a reload starts over.</p>
+<p><a href="https://github.com/P6g9YHK6/fu_cloudflare">Code and full documentation on GitHub</a></p>
+</header>
+<main id="demo">
+<section aria-labelledby="tour-title">
+<h2 id="tour-title">How it is used</h2>
+<ol class="tour">
+<li><button type="button" data-step="connect">Test the connection</button> FlareSolverr runs next to Tiny Tiny RSS, the plugin only needs its address.</li>
+<li><button type="button" data-step="fetch">Fetch a blocked feed</button> Shows every step for one address, before trusting it with real feeds.</li>
+<li><button type="button" data-step="scan">Scan the feeds</button> Finds the ones that answer with a Cloudflare challenge.</li>
+<li><button type="button" data-step="edit">Edit one feed</button> The automatic choice is usually right. This forces or forbids FlareSolverr for a single feed.</li>
+<li><button type="button" data-step="update">Update the feeds</button> What happens at every update, with the settings and choices made here.</li>
+</ol>
+</section>
+
+<section aria-labelledby="settings-title">
+<h2 id="settings-title">Preferences, Feeds</h2>
+<div class="window" id="settings">
+{{settings}}
+</div>
+</section>
+
+<section aria-labelledby="update-title">
+<h2 id="update-title">Feed update</h2>
+<p>The plugin's lines in the log of <code>php update.php --feeds --log-level 1</code>.</p>
+<button type="button" id="update">Update all feeds</button>
+<pre id="log" tabindex="0" role="log" aria-label="Update log">Not updated yet.</pre>
+</section>
+
+<section aria-labelledby="install-title">
+<h2 id="install-title">For real</h2>
+<pre tabindex="0" aria-label="Commands to install it">docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr:latest
+cd /path/to/tt-rss/plugins.local
+git clone https://github.com/P6g9YHK6/fu_cloudflare.git</pre>
+<p>Then enable it in Preferences, Plugins, and save its settings once.</p>
+</section>
+</main>
+
+<dialog id="editor" aria-labelledby="editor-title">
+<form method="dialog">
+<h2>Edit feed: <span id="editor-title"></span></h2>
+{{editor}}
+<div class="buttons"><button value="save">Save</button> <button value="cancel">Cancel</button></div>
+</form>
+</dialog>
+<div id="toast" role="status"></div>
+<footer><p>Checking if the visitor is human... it was a feed reader all along.</p></footer>
+<script id="feeds" type="application/json">{{feeds}}</script>
+<script src="demo.js"></script>
+<script src="init.js"></script>
+</body>
+</html>

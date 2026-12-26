@@ -32,8 +32,8 @@ class Debug {
 class FakeDb {
 	public function __construct(private array $feeds) { }
 	private function rows(string $sql, array $args): ArrayIterator {
-		return new ArrayIterator(array_values(array_filter($this->feeds,
-			fn($feed) => !str_contains($sql, "owner_uid") || $feed["owner_uid"] == end($args))));
+		return new ArrayIterator(array_values(array_filter($this->feeds, fn($feed) => str_contains($sql, " IN (")
+			? in_array($feed["id"], $args) : !str_contains($sql, "owner_uid") || $feed["owner_uid"] == end($args))));
 	}
 	public function query(string $sql): ArrayIterator { return $this->rows($sql, []); }
 	public function prepare(string $sql): object {

@@ -5,10 +5,14 @@
 [![Challenges Solved](https://img.shields.io/github/downloads/P6g9YHK6/fu_cloudflare/usage-counter/total?label=challenges%20solved)](https://github.com/P6g9YHK6/fu_cloudflare/releases/tag/usage-counter)
 [![License](https://img.shields.io/github/license/P6g9YHK6/fu_cloudflare)](LICENSE)
 
+*Just a moment... done.*
+
 Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSolverr.
 
 > [!NOTE]
 > This project is feature complete. No activity on the repo does not mean it's dead, just that there is nothing more to do. If something needs changing, please [open an issue](https://github.com/P6g9YHK6/fu_cloudflare/issues).
+
+**[Try the settings in the browser](https://p6g9yhk6.github.io/fu_cloudflare/)**: a demo of the real page, nothing to install.
 
 <img width="1140" height="773" alt="The plugin's settings in the dark theme: mode set to Auto-detect Cloudflare, connection mode Cookie passthrough, timeout, FlareSolverr URL, retry settings and a save button" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
 <img width="1130" height="523" alt="Statistics with 15855 successful fetches and 518 challenges, the Scan Now button, and a list of feeds found behind Cloudflare with how often each was challenged" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
@@ -126,6 +130,8 @@ Available methods:
 
 ## Version History
 
+Releases from v3.6.0 on are on the [releases page](https://github.com/P6g9YHK6/fu_cloudflare/releases).
+
 | Tag | Range | Description |
 |---|---|---|
 | **v1** | `d3c76c9` → `8e368e3` | initial commit, bare minimum plugin scaffold |
@@ -143,7 +149,14 @@ php -l init.php && node --check init.js
 php tests/plugin_test.php
 ```
 
-CI runs these on PHP 8.2 to 8.4, `composer validate`, actionlint and shellcheck, and a smoke test in a real Tiny Tiny RSS (`tests/smoke_test.sh`): it saves the settings, tests, scans and updates feeds, with stand-ins for Cloudflare and FlareSolverr.
+The [demo](https://p6g9yhk6.github.io/fu_cloudflare/) is built from the plugin's own settings page and script. Its test needs Chrome or Chromium:
+
+```
+php site/build.php _site
+npm ci && node tests/demo_test.mjs _site
+```
+
+CI runs these on PHP 8.2 to 8.4, `composer validate`, actionlint and shellcheck, the demo in headless Chrome, and a smoke test in a real Tiny Tiny RSS (`tests/smoke_test.sh`): it saves the settings, tests, scans and updates feeds, with stand-ins for Cloudflare and FlareSolverr.
 
 ## Contributing
 
@@ -157,3 +170,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md
 ## License
 
 [MPL-2.0](LICENSE)
+
+<p align="center"><em>Checking if the visitor is human... it was a feed reader all along.</em></p>

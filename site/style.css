@@ -1,0 +1,53 @@
+/* Close to Tiny Tiny RSS's own light and night themes, which the plugin's page is made for. */
+:root { --bg: #f4f4f4; --pane: #fff; --text: #333; --muted: #5f5f5f; --line: #8a8a8a; --accent: #1d6ea3; --bar: #1d6ea3; --warn: #855700; --error: #b02a26; --ok: #2b7a2b; }
+@media (prefers-color-scheme: dark) {
+	:root { --bg: #222; --pane: #333; --text: #e0e0e0; --muted: #b5b5b5; --line: #8a8a8a; --accent: #7cc0ec; --bar: #1d6ea3; --warn: #e5b04f; --error: #ff9a94; --ok: #8fd18f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 860px; padding: 16px; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", Ubuntu, "Noto Sans", sans-serif; }
+h1 { margin: 8px 0; font-size: 28px; }
+h1 span { font-weight: 400; color: var(--muted); }
+h2 { font-size: 19px; margin: 32px 0 10px; }
+a { color: var(--accent); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--pane); padding: 8px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+button { font: inherit; min-height: 36px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--pane); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.tour button, #update, button[type=submit] { background: var(--bar); border-color: var(--bar); color: #fff; }
+.tour { padding-left: 22px; }
+.tour li { margin: 10px 0; }
+.tour button { margin-right: 8px; }
+input, select { font: inherit; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--pane); color: var(--text); max-width: 100%; }
+input[type=checkbox] { min-height: 0; width: 18px; height: 18px; vertical-align: middle; accent-color: var(--bar); }
+fieldset { border: 0; padding: 0; min-width: 0; }
+fieldset > label:not(.checkbox) { display: block; font-weight: 600; }
+pre { background: #1c1c1c; color: #e8e8e8; padding: 12px; border-radius: 4px; overflow: auto; max-height: 480px; font-size: 13px; white-space: pre-wrap; }
+
+.window { border: 1px solid var(--line); border-radius: 4px; background: var(--pane); overflow-wrap: anywhere; }
+.pane-title { margin: 0; padding: 8px 12px; background: var(--bar); color: #fff; font-size: 16px; font-weight: 400; }
+.pane { padding: 14px; }
+.panel { border: 1px solid var(--line); padding: 8px 12px; margin: 0; list-style: none; }
+.panel li { padding: 3px 0; }
+.notice { border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 8px 12px; }
+.alert-warning { border-left-color: var(--error); }
+.text-muted { color: var(--muted); }
+.text-warning { color: var(--warn); }
+.text-error { color: var(--error); }
+.text-success { color: var(--ok); }
+#fu_scan_result { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: normal; }
+
+dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--text); max-width: 440px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog h2 { margin-top: 0; }
+dialog header { font-weight: 600; }
+.buttons { margin-top: 16px; }
+#toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10; background: #1c1c1c; color: #fff; padding: 8px 16px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
+footer { margin: 40px 0 16px; text-align: center; font-style: italic; color: var(--muted); }
+/* two columns of settings don't fit on a phone */
+@media (max-width: 560px) { .fu-card [style*="grid-template-columns"] { grid-template-columns: 1fr !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

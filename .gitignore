@@ -4,3 +4,5 @@
 !.gitignore
 !.github/
 /vendor/
+/_site/
+/node_modules/

@@ -1,0 +1,8 @@
+[
+  {"id": 1, "title": "Aviation Weekly", "feed_url": "https://aviation.example/feed/", "owner_uid": 1, "cloudflare": true, "challenged": 21},
+  {"id": 2, "title": "Bread and Butter", "feed_url": "https://bread.example/rss.xml", "owner_uid": 1, "cloudflare": false, "challenged": 0},
+  {"id": 3, "title": "Comic of the Day", "feed_url": "https://comic.example/feed", "owner_uid": 1, "cloudflare": true, "challenged": 41},
+  {"id": 4, "title": "Garden Notes", "feed_url": "https://garden.example/atom.xml", "owner_uid": 1, "cloudflare": false, "challenged": 0},
+  {"id": 5, "title": "Kernel Changes", "feed_url": "https://kernel.example/news.xml", "owner_uid": 1, "cloudflare": false, "challenged": 0},
+  {"id": 6, "title": "Security Digest", "feed_url": "https://security.example/feed/", "owner_uid": 1, "cloudflare": true, "challenged": 2}
+]
