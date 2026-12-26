@@ -3,7 +3,7 @@
 # release.yml checks it and writes the GitHub Release.
 #
 #   scripts/release.sh          next version from the commit types (cliff.toml)
-#   scripts/release.sh 3.6.0    exact version (needed for the first one, older tags aren't X.Y.Z)
+#   scripts/release.sh 3.7.0    exact version (needed for the first one, older tags aren't X.Y.Z)
 #
 # Needs uv (git-cliff runs through uvx) and an authenticated gh.
 set -euo pipefail

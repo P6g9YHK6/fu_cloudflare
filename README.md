@@ -135,7 +135,7 @@ Available methods:
 
 ## Version History
 
-Releases from v3.6.0 on are on the [releases page](https://github.com/P6g9YHK6/fu_cloudflare/releases).
+Versions after v3.6 are on the [releases page](https://github.com/P6g9YHK6/fu_cloudflare/releases).
 
 | Tag | Range | Description |
 |---|---|---|
@@ -143,7 +143,7 @@ Releases from v3.6.0 on are on the [releases page](https://github.com/P6g9YHK6/f
 | **v2** | `6c211af` → `6f8fd53` | first feature-complete: Test Feed Fetch, per-feed sessions, stats, scan feeds, retry |
 | **v3** | `806e557` → `8d339be` | major rewrite: 3 connection modes, 4 feed selectors, per-feed include/exclude, probe_cloudflare, cookie passthrough |
 | **v3.5** | `6a70aa5` → `6cf5ccb` | UI card layout, per-feed challenge counters, help tooltips, URL validation, JSON save response, Notify.close fixes, session reset creates new session |
-| **v3.6** | `f57fe92` → | inter-plugin API: `is_flaresolverr_enabled()`, `is_url_cloudflare_challenged()`, `fetch_url_via_flaresolverr()`, public `is_cloudflare_challenge()` so other plugins can reuse the FlareSolverr connection |
+| **v3.6** | `f57fe92` → `3551614` | new settings page with an explanation under every setting, demo in the browser, stats per feed, feeds with a password left to Tiny Tiny RSS, scan limited to the user's own feeds, fixes for retries and stored cookies, automatic tests; inter-plugin API: `is_flaresolverr_enabled()`, `is_url_cloudflare_challenged()`, `fetch_url_via_flaresolverr()`, public `is_cloudflare_challenge()` so other plugins can reuse the FlareSolverr connection |
 
 ## Build
 
