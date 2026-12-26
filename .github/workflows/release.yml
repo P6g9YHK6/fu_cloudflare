@@ -1,0 +1,38 @@
+# Turns a version tag (v3.6.0, pushed by scripts/release.sh) into a GitHub Release, with notes from the commits.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+# publishes: never cut short
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release check
+        run: scripts/check-release.sh "$TAG"
+      - name: Notes
+        run: |
+          previous=$(git tag -l 'v*' | grep -vx "$TAG" | sort -V | tail -n1)
+          {
+            printf '*Just a moment... done.*\n\n'
+            pipx run git-cliff==2.14.2 --tag "$TAG" "$previous..$TAG"
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Create the release
+        run: gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

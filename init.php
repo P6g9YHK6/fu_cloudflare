@@ -1,11 +1,14 @@
 <?php
 class Fu_Cloudflare extends Plugin {
 
+	/** Set by scripts/release.sh. */
+	const VERSION = "3.6.0";
+
 	private $host;
 	private $last_fetch_error = null;
 
 	function about() {
-		return array(null,
+		return array(self::VERSION,
 			"Bypass Cloudflare protection for RSS feeds using FlareSolverr",
 			"P6g9YHK6",
 			false,
@@ -24,12 +27,6 @@ class Fu_Cloudflare extends Plugin {
 		$host->add_hook($host::HOOK_PREFS_EDIT_FEED, $this);
 		$host->add_hook($host::HOOK_PREFS_SAVE_FEED, $this);
 	}
-
-	// Update checker removed for production
-	// private function get_git_commit(): string { ... }
-	// private function get_git_branch(): string { ... }
-	// private function check_version(): array { ... }
-	// function resetVersionCheck(): void { ... }
 
 	private function load_feed_cookies($feed): array {
 		$mode = $this->host->get($this, "connection_mode", "cookies");
@@ -313,12 +310,9 @@ class Fu_Cloudflare extends Plugin {
 				?>
 			</div>
 
-			<!-- Update checker removed for production
-			<div style='display: flex; justify-content: space-between; align-items: center; font-size: 0.85em; margin-top: 12px'>
-				<span class='text-muted' id='fu_version_info'></span>
-				<span><a href='#' onclick='Plugins.Fu_Cloudflare.checkVersion(); return false;'>Check now</a></span>
+			<div class='fu-version text-muted'>
+				fu_cloudflare <span onclick='Plugins.Fu_Cloudflare.versionTap()'><?= self::VERSION ?></span>
 			</div>
-			-->
 		</div>
 
 		<style>
@@ -326,6 +320,7 @@ class Fu_Cloudflare extends Plugin {
 			.fu-card h3 { margin: 0 0 12px 0; font-size: 1.1em; }
 			.fu-card h4 { margin: 0 0 6px 0; font-size: 0.95em; }
 			.fu-card fieldset { margin: 0; }
+			.fu-version { font-size: 0.85em; text-align: right; user-select: none; }
 			.fu-help { position: relative; cursor: help; }
 			.fu-help-icon { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: rgba(128,128,128,0.4); color: inherit; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; margin-left: 4px; vertical-align: middle; }
 			.fu-help-text { display: none; position: absolute; left: 0; top: 22px; z-index: 1000; background: #333; color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 12px; white-space: normal; width: 320px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
