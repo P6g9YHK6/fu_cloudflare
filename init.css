@@ -7,7 +7,7 @@
 .fu-cf .fu-wide { grid-column: 1 / -1; }
 .fu-cf .fu-field > label, .fu-cf .fu-label { display: block; margin-bottom: 4px; font-weight: 600; }
 .fu-cf .fu-field > .dijit, .fu-cf .fu-field > input, .fu-cf .fu-field > select { width: 100%; box-sizing: border-box; margin: 0; }
-.fu-cf .fu-hint { font-size: 13px; opacity: .8; }
+.fu-cf .fu-hint { font-size: 13px; opacity: .92; }
 .fu-cf .fu-field > .fu-hint { margin-top: 4px; }
 .fu-cf .fu-check { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: start; }
 .fu-cf .fu-check .fu-hint { grid-column: 2; }
