@@ -53,36 +53,45 @@ class Fu_Cloudflare extends Plugin {
 		return file_get_contents(__DIR__ . "/init.js");
 	}
 
-	private function help_icon($text) {
-		return "<span class='fu-help' tabindex='0'><span class='fu-help-icon' aria-hidden='true'>?</span><span class='fu-help-text' role='note'>" . htmlspecialchars($text) . "</span></span>";
+	/** One setting: its name, the control, and what it does. */
+	private function field(string $id, string $label, string $control, string $hint, string $class = "") {
+		return "<div class='fu-field $class'><label for='$id'>" . $label . "</label>$control<p class='fu-hint'>" . $hint . "</p></div>";
+	}
+
+	private function select_field(string $name, string $label, array $options, string $value, string $hint) {
+		$control = "<select dojoType='dijit.form.Select' id='fu_$name' name='$name'>";
+		foreach ($options as $key => $text) {
+			$control .= "<option value='$key'" . ($key === $value ? " selected='selected'" : "") . ">" . $text . "</option>";
+		}
+		return $this->field("fu_$name", $label, $control . "</select>", $hint);
+	}
+
+	private function number_field(string $name, string $label, $value, string $limits, string $hint) {
+		return $this->field("fu_$name", $label,
+			"<input dojoType='dijit.form.NumberSpinner' id='fu_$name' name='$name' value='$value' $limits>", $hint);
+	}
+
+	private function check_field(string $name, string $label, bool $value, string $hint) {
+		return "<div class='fu-check fu-wide'>" . \Controls\checkbox_tag($name, $value, "", [], "fu_$name") .
+			"<label for='fu_$name'>" . $label . "</label><p class='fu-hint'>" . $hint . "</p></div>";
+	}
+
+	private function button(string $text, string $method) {
+		return "<button dojoType='dijit.form.Button' type='button' onclick='Plugins.Fu_Cloudflare.$method()'>" . $text . "</button>";
 	}
 
 	function hook_prefs_tab($args) {
 		if ($args != "prefFeeds") return;
 
-		$mode = $this->host->get($this, "mode", "auto");
-		$flaresolverr_url = $this->host->get($this, "flaresolverr_url", "http://localhost:8191");
-		$max_timeout = (int)$this->host->get($this, "max_timeout", 60000);
-		$max_concurrent = (int)$this->host->get($this, "max_concurrent", 2);
 		$connection_mode = $this->host->get($this, "connection_mode", "cookies");
-		$per_feed = $this->host->get($this, "per_feed_sessions", "0");
-		$retry_on_failure = $this->host->get($this, "retry_on_failure", "1");
-		$retry_count = (int)$this->host->get($this, "retry_count", 5);
-		$retry_base_delay = (float)$this->host->get($this, "retry_base_delay", 1);
-		$retry_delay_factor = (int)$this->host->get($this, "retry_delay_factor", 2);
-		$usage_ping = $this->host->get($this, "usage_ping_enabled", "1");
 		$stats = $this->get_stats();
-
-		$session_active = $this->host->get($this, "session_id", "");
-		$enabled_feeds = $this->host->get_array($this, "enabled_feeds");
-		$excluded_feeds = $this->host->get_array($this, "excluded_feeds");
-		$challenge_map = json_decode($this->host->get($this, "challenges_per_feed", "{}"), true) ?: [];
 		?>
 		<div dojoType='dijit.layout.AccordionPane'
 			title="<i class='material-icons'>flash_on</i> <?= __('Cloudflare Bypass (fu_cloudflare)') ?>">
+		<div class='fu-cf'>
 
-			<div class='fu-card'>
-				<h3><?= __('Plugin Configuration') ?></h3>
+			<section>
+				<h3><?= __('Settings') ?></h3>
 				<form dojoType='dijit.form.Form'>
 					<?= \Controls\pluginhandler_tags($this, "save") ?>
 					<script type="dojo/method" event="onSubmit" args="evt">
@@ -105,228 +114,165 @@ class Fu_Cloudflare extends Plugin {
 						}
 					</script>
 
-					<div style='display: grid; grid-template-columns: 1fr 1fr; gap: 8px'>
-						<fieldset>
-							<label><?= __('Mode:') ?> <?= $this->help_icon('Controls which feeds go through FlareSolverr. per_feed: only included feeds. auto: quick probe then FS or bypass. all: every feed. disabled: off.') ?></label>
-							<select dojoType='dijit.form.Select' name='mode'>
-								<option value='per_feed' <?= $mode == 'per_feed' ? 'selected="selected"' : '' ?>>
-									<?= __('Per-feed toggle') ?>
-								</option>
-								<option value='auto' <?= $mode == 'auto' ? 'selected="selected"' : '' ?>>
-									<?= __('Auto-detect Cloudflare') ?>
-								</option>
-								<option value='all' <?= $mode == 'all' ? 'selected="selected"' : '' ?>>
-									<?= __('All feeds') ?>
-								</option>
-								<option value='disabled' <?= $mode == 'disabled' ? 'selected="selected"' : '' ?>>
-									<?= __('Disabled') ?>
-								</option>
-							</select>
-						</fieldset>
-
-						<fieldset>
-							<label><?= __('Connection mode:') ?> <?= $this->help_icon('persistent: browser kept alive for JS challenges (100-200MB). cookies: carry cf_clearance between requests, no persistent browser. stateless: fresh browser each request, zero extra RAM.') ?></label>
-							<select dojoType='dijit.form.Select' name='connection_mode'>
-								<option value='persistent' <?= $connection_mode == 'persistent' ? 'selected="selected"' : '' ?>>
-									<?= __('Persistent session') ?>
-								</option>
-								<option value='cookies' <?= $connection_mode == 'cookies' ? 'selected="selected"' : '' ?>>
-									<?= __('Cookie passthrough') ?>
-								</option>
-								<option value='stateless' <?= $connection_mode == 'stateless' ? 'selected="selected"' : '' ?>>
-									<?= __('Stateless') ?>
-								</option>
-							</select>
-						</fieldset>
-
-						<fieldset>
-							<label><?= __('Max timeout (ms):') ?> <?= $this->help_icon('How long FlareSolverr waits for a page to load. Increase for slow PoW challenges. Default 60000, max 300000.') ?></label>
-							<input dojoType='dijit.form.NumberSpinner' name='max_timeout'
-								value='<?= $max_timeout ?>' smallDelta='5000' min='5000' max='300000'>
-						</fieldset>
-
-						<fieldset>
-							<label><?= __('Max concurrent:') ?> <?= $this->help_icon('Parallel FlareSolverr requests. Each uses ~200-400MB RAM on the FS server. 0 = unlimited. Default 2.') ?></label>
-							<input dojoType='dijit.form.NumberSpinner' name='max_concurrent'
-								value='<?= $max_concurrent ?>' smallDelta='1' min='0' max='20'
-								title='<?= __('0 = unlimited') ?>'>
-						</fieldset>
+					<div class='fu-grid'>
+						<?= $this->field("fu_flaresolverr_url", __('FlareSolverr address'),
+							"<input dojoType='dijit.form.TextBox' id='fu_flaresolverr_url' name='flaresolverr_url' placeholder='http://localhost:8191' value='" .
+								htmlspecialchars($this->host->get($this, "flaresolverr_url", "http://localhost:8191")) . "'>",
+							__('With the port, as reached from this server.'), "fu-wide") ?>
+						<?= $this->select_field("mode", __('Feeds that use it'), [
+								"auto" => __('Automatic'),
+								"per_feed" => __('Only chosen feeds'),
+								"all" => __('All feeds'),
+								"disabled" => __('None'),
+							], $this->host->get($this, "mode", "auto"),
+							__('Automatic looks for a Cloudflare challenge at each update. The feed editor can change it for one feed.')) ?>
+						<?= $this->select_field("connection_mode", __('Between requests'), [
+								"cookies" => __('Keep the cookies'),
+								"persistent" => __('Keep a browser open'),
+								"stateless" => __('Keep nothing'),
+							], $connection_mode,
+							__('Cookies suit most feeds. An open browser helps with harder challenges and takes 100 to 200 MB.')) ?>
+						<?= $this->check_field("usage_ping_enabled", __('Count solved challenges on GitHub'),
+							$this->host->get($this, "usage_ping_enabled", "1") === "1",
+							__('One download from the project page per solved feed. No feed or address is sent.')) ?>
 					</div>
 
-					<fieldset style='margin-top: 8px'>
-						<label><?= __('FlareSolverr URL:') ?> <?= $this->help_icon('Full URL including protocol and port. Default http://localhost:8191. Must be reachable from this server.') ?></label>
-						<input dojoType='dijit.form.TextBox' name='flaresolverr_url'
-							value='<?= htmlspecialchars($flaresolverr_url) ?>' style='width: 100%'
-							placeholder='http://localhost:8191'>
-					</fieldset>
+					<details>
+						<summary><?= __('Advanced') ?></summary>
+						<div class='fu-grid'>
+							<?= $this->number_field("max_timeout", __('Longest wait for a page (ms)'),
+								(int)$this->host->get($this, "max_timeout", 60000), "smallDelta='5000' min='5000' max='300000'",
+								__('60000 is one minute.')) ?>
+							<?= $this->number_field("max_concurrent", __('Requests at the same time'),
+								(int)$this->host->get($this, "max_concurrent", 2), "smallDelta='1' min='0' max='20'",
+								__('Each takes 200 to 400 MB in FlareSolverr. 0 means no limit.')) ?>
+							<?= $this->check_field("retry_on_failure", __('Try again when it fails'),
+								$this->host->get($this, "retry_on_failure", "1") === "1",
+								__('Also warms up a new browser, whose first request often fails.')) ?>
+							<?= $this->number_field("retry_count", __('Number of tries'),
+								(int)$this->host->get($this, "retry_count", 5), "smallDelta='1' min='0' max='10'",
+								__('After the first one.')) ?>
+							<?= $this->number_field("retry_base_delay", __('First pause (seconds)'),
+								(float)$this->host->get($this, "retry_base_delay", 1), "smallDelta='0.5' min='0.1' max='60' constraints='{places:1}'",
+								__('Before the second try.')) ?>
+							<?= $this->number_field("retry_delay_factor", __('Longer pause each time'),
+								(int)$this->host->get($this, "retry_delay_factor", 2), "smallDelta='1' min='2' max='10'",
+								sprintf(__('Times this number. Pauses now: %s.'), $this->get_retry_delay_string())) ?>
+							<?= $this->check_field("per_feed_sessions", __('A browser for each feed'),
+								$this->host->get($this, "per_feed_sessions", "0") === "1",
+								__('Feeds share no cookies. Takes more memory.')) ?>
+						</div>
+					</details>
 
-					<fieldset style='margin-top: 4px'>
-						<label class='checkbox'>
-							<?= \Controls\checkbox_tag("per_feed_sessions", $per_feed === "1") ?>
-							<?= __('Per-feed sessions') ?>
-							<?= $this->help_icon('Each feed gets its own isolated browser context. Prevents cookie/session leakage between feeds. Persistent mode only. Adds RAM overhead.') ?>
-						</label>
-					</fieldset>
-					<fieldset style='margin-top: 4px'>
-						<label class='checkbox'>
-							<?= \Controls\checkbox_tag("retry_on_failure", $retry_on_failure === "1") ?>
-							<?= __('Retry on transient failure') ?>
-							<?= $this->help_icon('When enabled, creates a warmup request after session creation and retries once on any transient failure. Fixes first-request failures with cold browser sessions.') ?>
-						</label>
-					</fieldset>
-					<fieldset style='margin-top: 4px'>
-						<label class='checkbox'>
-							<?= \Controls\checkbox_tag("usage_ping_enabled", $usage_ping === "1") ?>
-							<?= __('Anonymous usage counter') ?>
-							<?= $this->help_icon('Sends a single anonymous HTTPS request to GitHub when a Cloudflare challenge is solved. Counts total challenges solved across all users. No personal data is sent.') ?>
-						</label>
-					</fieldset>
-
-					<div style='display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px'>
-						<fieldset>
-							<label><?= __('Retry count:') ?> <?= $this->help_icon('Number of retries after initial attempt. Set to 0 to disable retries. Next delays: ' . $this->get_retry_delay_string(5)) ?></label>
-							<input dojoType='dijit.form.NumberSpinner' name='retry_count'
-								value='<?= $retry_count ?>' smallDelta='1' min='0' max='10'>
-						</fieldset>
-
-						<fieldset>
-							<label><?= __('Base delay (s):') ?> <?= $this->help_icon('Initial delay before first retry. Next delays: ' . $this->get_retry_delay_string(5)) ?></label>
-							<input dojoType='dijit.form.NumberSpinner' name='retry_base_delay'
-								value='<?= $retry_base_delay ?>' smallDelta='0.5' min='0.1' max='60' constraints='{places:1}'>
-						</fieldset>
-
-						<fieldset>
-							<label><?= __('Delay factor:') ?> <?= $this->help_icon('Each retry delay is multiplied by this factor (must be >= 2). Next delays: ' . $this->get_retry_delay_string(5)) ?></label>
-							<input dojoType='dijit.form.NumberSpinner' name='retry_delay_factor'
-								value='<?= $retry_delay_factor ?>' smallDelta='1' min='2' max='10'>
-						</fieldset>
-					</div>
-
-					<div style='margin-top: 8px'><?= \Controls\submit_tag(__("Save Configuration")) ?></div>
+					<div class='fu-actions'><?= \Controls\submit_tag(__("Save")) ?></div>
 				</form>
-			</div>
+			</section>
 
-			<div class='fu-card'>
-				<h3><?= __('FlareSolverr') ?></h3>
-				<div style='display: grid; grid-template-columns: 1fr 1fr; gap: 16px'>
+			<section>
+				<h3><?= __('Test') ?></h3>
+				<div class='fu-row'>
 					<div>
-						<h4><?= __('Health Check') ?> <?= $this->help_icon('Sends a request to FlareSolverr API to verify it is reachable. Shows version and response time.') ?></h4>
-						<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.testFlareSolverr()'>
-							<?= __('Test Connection') ?>
-						</button>
-						<div id='fu_flaresolverr_result' style='margin-top: 8px'></div>
+						<span class='fu-label'><?= __('Connection') ?></span>
+						<p class='fu-hint'><?= __('Asks FlareSolverr for a simple page.') ?></p>
 					</div>
+					<?= $this->button(__('Test connection'), "testFlareSolverr") ?>
+				</div>
+				<div class='fu-result' id='fu_flaresolverr_result' role='status'></div>
+
+				<div class='fu-row'>
 					<div>
-						<h4><?= __('Session') ?> <?= $this->help_icon('Persistent session status. Reset clears all sessions and creates a fresh one on the next fetch.') ?></h4>
-						<?php if ($connection_mode === 'persistent'): ?>
-							<p><strong><?= __('Status:') ?></strong> <span id='fu_session_status'><?= $session_active ? __('Active') : __('None') ?></span></p>
-							<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.resetFlareSolverrSession()'>
-								<?= __('Reset Session') ?>
-							</button>
-							<div id='fu_session_result' style='margin-top: 8px'></div>
-						<?php elseif ($connection_mode === 'cookies'): ?>
-							<p class='text-muted'><?= __('Cookies stored from previous fetches are passed to the next request.') ?></p>
-						<?php else: ?>
-							<p class='text-muted'><?= __('Each request uses a fresh browser context.') ?></p>
-						<?php endif; ?>
+						<label class='fu-label' for='fu_test_url'><?= __('Feed') ?></label>
+						<p class='fu-hint'><?= __('Fetches any address and shows each step.') ?></p>
+						<input dojoType='dijit.form.TextBox' id='fu_test_url' value='https://www.flyer.co.uk/feed/'>
 					</div>
+					<?= $this->button(__('Test feed'), "testFetchFeed") ?>
 				</div>
-				<hr style='margin: 12px 0'>
-				<h4><?= __('Test Feed Fetch') ?> <?= $this->help_icon('Enter any feed URL to test if FlareSolverr can bypass Cloudflare for it. Shows HTTP code, challenge status, and response body.') ?></h4>
-				<div style='display: flex; gap: 8px; align-items: center; flex-wrap: wrap'>
-					<input dojoType='dijit.form.TextBox' id='fu_test_url'
-						value='https://www.flyer.co.uk/feed/' style='width: 400px'
-						placeholder='https://www.flyer.co.uk/feed/'>
-					<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.testFetchFeed()'>
-						<?= __('Fetch') ?>
-					</button>
+				<div class='fu-result' id='fu_test_result' role='status'></div>
+
+				<?php if ($connection_mode !== 'stateless'): ?>
+				<div class='fu-row'>
+					<div>
+						<span class='fu-label'><?= __('Cookies and browser') ?></span>
+						<p class='fu-hint'><?= __('Forgets what is kept between requests and starts a new browser.') ?></p>
+					</div>
+					<?= $this->button(__('Start over'), "resetFlareSolverrSession") ?>
 				</div>
-				<div id='fu_test_result' style='margin-top: 8px'></div>
-			</div>
+				<div class='fu-result' id='fu_session_result' role='status'></div>
+				<?php endif; ?>
+			</section>
 
-			<div class='fu-card'>
-				<h3><?= __('Feeds & Statistics') ?></h3>
-				<div style='display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px'>
-					<span><strong><?= __('OK:') ?></strong> <span id='fu_stat_ok'><?= $stats['requests_ok'] ?></span> <?= $this->help_icon('Successful fetches since last reset.') ?></span>
-					<span><strong><?= __('Challenges:') ?></strong> <span id='fu_stat_challenge' class='text-warning'><?= $stats['requests_challenge'] ?></span> <?= $this->help_icon('FlareSolverr returned a challenge page: it could not solve the challenge.') ?></span>
-					<span><strong><?= __('Errors:') ?></strong> <span id='fu_stat_failed' class='text-error'><?= $stats['requests_failed'] ?></span> <?= $this->help_icon('Network or server errors during fetch.') ?></span>
-					<span><strong><?= __('Ratelimited:') ?></strong> <span id='fu_stat_ratelimited'><?= $stats['requests_ratelimited'] ?></span> <?= $this->help_icon('Requests skipped due to rate limiter.') ?></span>
-					<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.resetStats()'>
-						<?= __('Reset') ?>
-					</button>
+			<section>
+				<h3><?= __('Feeds') ?></h3>
+				<dl class='fu-stats'>
+					<?php foreach ([
+						'ok' => [__('Solved'), __('fetched by FlareSolverr')],
+						'challenge' => [__('Not solved'), __('still a challenge')],
+						'failed' => [__('Errors'), __('no answer')],
+						'ratelimited' => [__('Skipped'), __('too many at once')],
+					] as $key => $text): ?>
+					<div><dt><?= $text[0] ?></dt><dd><span id='fu_stat_<?= $key ?>'><?= $stats["requests_$key"] ?></span><p class='fu-hint'><?= $text[1] ?></p></dd></div>
+					<?php endforeach; ?>
+				</dl>
+				<div class='fu-row'>
+					<div><p class='fu-hint'><?= __('Since the last reset.') ?></p></div>
+					<?= $this->button(__('Reset counts'), "resetStats") ?>
 				</div>
-				<div id='fu_reset_stats_result'></div>
+				<div class='fu-result' id='fu_reset_stats_result' role='status'></div>
 
-				<h4><?= __('Scan All Feeds') ?> <?= $this->help_icon('Checks every subscribed feed for Cloudflare via a quick HTTP request. Shows HTTP code, challenge detection, per-feed counters since last reset (challenged, OK, errors, ratelimited, direct = probe found no challenge so FlareSolverr was skipped), and override status.') ?></h4>
-				<p class='text-muted'><?= __('Check all feeds for Cloudflare challenges. Feeds returning a challenge can then be enabled in their feed editor.') ?></p>
-				<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.scanFeeds()'>
-					<?= __('Scan Now') ?>
-				</button>
-				<div id='fu_scan_result' style='margin-top: 8px'></div>
+				<div class='fu-row'>
+					<div>
+						<span class='fu-label'><?= __('Scan') ?></span>
+						<p class='fu-hint'><?= __('Asks every subscribed feed whether it is behind Cloudflare.') ?></p>
+					</div>
+					<?= $this->button(__('Scan feeds'), "scanFeeds") ?>
+				</div>
+				<div class='fu-result' id='fu_scan_result' role='status'></div>
 
-				<h4 style='margin-top: 16px'><?= __('Configured Feeds') ?> <?= $this->help_icon('Feeds with a per-feed override, plus feeds auto-detected as Cloudflare-protected. ✅ = manually included, ❌ = manually excluded, 🔃 = auto-detected via probing (mode=auto), not manually overridden. Number = challenge count since last reset. [delete] resets a manually-overridden feed back to default, clearing its override, challenge count, and stored cookies/session.') ?></h4>
-				<?php
-					$auto_detected_feeds = array_map('intval', array_keys($challenge_map));
-					$all_feed_ids = array_merge($enabled_feeds, $excluded_feeds, $auto_detected_feeds);
-					$all_feed_ids = array_values(array_unique(array_map('intval', $all_feed_ids)));
+				<div class='fu-row'><div>
+					<span class='fu-label'><?= __('Behind Cloudflare, or chosen by hand') ?></span>
+					<?php $this->print_configured_feeds() ?>
+				</div></div>
+			</section>
 
-					if ($all_feed_ids) {
-						$placeholders = implode(',', array_fill(0, count($all_feed_ids), '?'));
-						$sth = $this->pdo->prepare(
-							"SELECT id, title, feed_url FROM ttrss_feeds WHERE id IN ($placeholders) ORDER BY title"
-						);
-						$sth->execute($all_feed_ids);
-
-						$auto_only_count = 0;
-						echo "<ul class='panel panel-scrollable' style='max-height: 200px; overflow-y: auto'>";
-						foreach ($sth as $f) {
-							$icon = '';
-							$has_override = false;
-							if (in_array($f['id'], $enabled_feeds)) {
-								$icon = ' <span title=\"Manually included\">✅</span>';
-								$has_override = true;
-							} elseif (in_array($f['id'], $excluded_feeds)) {
-								$icon = ' <span title=\"Manually excluded\">❌</span>';
-								$has_override = true;
-							} else {
-								$icon = ' <span title=\"Auto-detected\">🔃</span>';
-								$auto_only_count++;
-							}
-							$cc = $challenge_map[(string)$f['id']] ?? 0;
-							$challenge_tag = $cc > 0 ? " <span class='text-warning'>({$cc} challenged)</span>" : '';
-							$fid = (int)$f['id'];
-							$delete_link = $has_override ? " <a href='#' class='text-error' onclick='Plugins.Fu_Cloudflare.resetFeedOverride($fid, this); return false;'>[delete]</a>" : '';
-							echo "<li><a href='#' onclick='CommonDialogs.editFeed($fid); return false;'>" . htmlspecialchars($f['title']) . "</a>" .
-								$icon .
-								$challenge_tag .
-								$delete_link .
-								" <span class='text-muted'>(" . htmlspecialchars($f['feed_url']) . ")</span></li>";
-						}
-						echo "</ul>";
-						echo "<p class='text-muted'>" . count($enabled_feeds) . " " . __('included,') . " " . count($excluded_feeds) . " " . __('excluded,') . " " . $auto_only_count . " " . __('auto-detected') . "</p>";
-					} else {
-						echo "<p class='text-muted'>" . __('No feeds configured. Open a feed\'s editor to set per-feed FlareSolverr behavior.') . "</p>";
-					}
-				?>
-			</div>
-
-			<div class='fu-version text-muted'>
+			<div class='fu-version fu-hint'>
 				fu_cloudflare <span onclick='Plugins.Fu_Cloudflare.versionTap()'><?= self::VERSION ?></span>
 			</div>
 		</div>
-
-		<style>
-			.fu-card { border: 1px solid rgba(128,128,128,0.3); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-			.fu-card h3 { margin: 0 0 12px 0; font-size: 1.1em; }
-			.fu-card h4 { margin: 0 0 6px 0; font-size: 0.95em; }
-			.fu-card fieldset { margin: 0; }
-			.fu-version { font-size: 0.85em; text-align: right; user-select: none; }
-			.fu-help { position: relative; cursor: help; }
-			.fu-help-icon { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: rgba(128,128,128,0.4); color: inherit; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; margin-left: 4px; vertical-align: middle; }
-			.fu-help-text { display: none; position: absolute; left: 0; top: 22px; z-index: 1000; background: #333; color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 12px; white-space: normal; width: 320px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-			.fu-help:hover .fu-help-text, .fu-help:focus .fu-help-text { display: block; }
-		</style>
+		</div>
 		<?php
+	}
+
+	private function print_configured_feeds() {
+		$enabled = $this->host->get_array($this, "enabled_feeds");
+		$excluded = $this->host->get_array($this, "excluded_feeds");
+		$challenges = json_decode($this->host->get($this, "challenges_per_feed", "{}"), true) ?: [];
+		$ids = array_values(array_unique(array_map('intval', array_merge($enabled, $excluded, array_keys($challenges)))));
+
+		if (!$ids) {
+			echo "<p class='fu-hint'>" . __('None yet.') . "</p>";
+			return;
+		}
+
+		$sth = $this->pdo->prepare("SELECT id, title, feed_url FROM ttrss_feeds WHERE id IN (" .
+			implode(',', array_fill(0, count($ids), '?')) . ") ORDER BY title");
+		$sth->execute($ids);
+
+		echo "<div class='fu-table'><table id='fu_feeds'><tr><th>" . __('Feed') . "</th><th>" . __('FlareSolverr') . "</th><th class='fu-num'>" .
+			__('Challenges') . "</th><th><span class='fu-hint'>" . __('Edit') . "</span></th></tr>";
+		foreach ($sth as $f) {
+			$id = (int)$f['id'];
+			$choice = in_array($id, $enabled) ? __('Always') : (in_array($id, $excluded) ? __('Never') : __('Automatic'));
+			$reset = $choice === __('Automatic') ? "" :
+				"<a href='#' onclick='Plugins.Fu_Cloudflare.resetFeedOverride($id, this); return false;'>" . __('Reset') . "</a>";
+			echo "<tr data-feed='$id'><td><a href='#' onclick='CommonDialogs.editFeed($id); return false;'>" . htmlspecialchars($f['title']) .
+				"</a><p class='fu-hint'>" . htmlspecialchars($f['feed_url']) . "</p></td><td>$choice</td><td class='fu-num'>" .
+				(int)($challenges[(string)$id] ?? 0) . "</td><td>$reset</td></tr>";
+		}
+		echo "</table></div>";
+	}
+
+	function get_prefs_css() {
+		return file_get_contents(__DIR__ . "/init.css");
 	}
 
 	function save() : void {
@@ -586,16 +532,16 @@ class Fu_Cloudflare extends Plugin {
 		<header><?= __('Cloudflare Bypass') ?></header>
 		<section>
 			<fieldset>
-				<label><?= __('FlareSolverr:') ?></label>
+				<label><?= __('Use FlareSolverr:') ?></label>
 				<select dojoType='dijit.form.Select' name='fu_cloudflare_mode'>
 					<option value='' <?= $current == 'default' ? 'selected="selected"' : '' ?>>
-						<?= __('Default (use global mode)') ?>
+						<?= __('Automatic') ?>
 					</option>
 					<option value='include' <?= $current == 'include' ? 'selected="selected"' : '' ?>>
-						<?= __('Always bypass via FlareSolverr') ?>
+						<?= __('Always') ?>
 					</option>
 					<option value='exclude' <?= $current == 'exclude' ? 'selected="selected"' : '' ?>>
-						<?= __('Never use FlareSolverr') ?>
+						<?= __('Never') ?>
 					</option>
 				</select>
 			</fieldset>

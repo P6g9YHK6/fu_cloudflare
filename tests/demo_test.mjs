@@ -58,11 +58,11 @@ try {
 	for (const [name, scheme, width] of [["light", "light", 1000], ["dark", "dark", 1000], ["phone", "light", 390]]) {
 		const page = await open(name, scheme, width);
 		await page.step("connect");
-		await page.has("the connection test answers", "#fu_flaresolverr_result", "FlareSolverr is reachable!");
+		await page.has("the connection test answers", "#fu_flaresolverr_result", "answered in");
 		await page.step("fetch");
 		await page.has("a blocked feed is fetched", "#fu_test_result", "SUCCESS");
 		await page.step("scan");
-		await page.has("the scan lists the feeds", "#fu_scan_result", "Scanned 6 feeds.");
+		await page.has("the scan lists the feeds", "#fu_scan_result", "3 of 6 feeds are behind Cloudflare.");
 
 		await page.step("edit");
 		await page.select("#editor select", "exclude");
@@ -72,7 +72,7 @@ try {
 		await page.has("an update solves the blocked feeds", "#log", "FlareSolverr OK (48213 bytes) for feed 6");
 		check(`${name}: and leaves the excluded one alone`, (await page.text("#log")).includes("feed 3 excluded"),
 			await page.text("#log"));
-		check(`${name}: and the list counts it`, (await page.text("#settings")).includes("1 excluded, 2 auto-detected"));
+		check(`${name}: and the list counts it`, (await page.text("#settings")).includes("Never"));
 
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 		check(`${name}: nothing is wider than the screen`, wide <= 0, wide);
@@ -95,10 +95,6 @@ try {
 	await page.$eval("[name=flaresolverr_url]", (e) => { e.value = "nonsense"; });
 	await page.click("#settings button[type=submit]");
 	await page.has("a wrong address is refused", "#toast", "Invalid FlareSolverr URL.");
-	await page.focus(".fu-help");
-	check("usage: a help text opens with the keyboard",
-		await page.$eval(".fu-help-text", (e) => getComputedStyle(e).display) === "block");
-
 	const egg = () => page.evaluate(() => document.body.innerText.includes("Just a moment..."));
 	const version = await page.$(".fu-version span");
 	await version.click({ count: 6 });

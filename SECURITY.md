@@ -15,7 +15,7 @@ Include the plugin version or commit, the Tiny Tiny RSS and PHP versions, and st
 Things that matter most:
 
 - The prefs tab and its AJAX handlers (missing access checks, CSRF, XSS in the settings or the scan table)
-- Server-side request forgery through the FlareSolverr URL, the Test Feed Fetch box or the inter-plugin API
+- Server-side request forgery through the FlareSolverr URL, the test of a feed or the inter-plugin API
 - Titles and errors from feeds or FlareSolverr running as code in the settings page
 - Cookies or credentials from a feed leaking to another feed or user
 - Anything that lets one tt-rss user change another user's feeds or settings

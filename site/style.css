@@ -22,23 +22,12 @@ button:hover { border-color: var(--accent); }
 input, select { font: inherit; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--pane); color: var(--text); max-width: 100%; }
 input[type=checkbox] { min-height: 0; width: 18px; height: 18px; vertical-align: middle; accent-color: var(--bar); }
 fieldset { border: 0; padding: 0; min-width: 0; }
-fieldset > label:not(.checkbox) { display: block; font-weight: 600; }
+fieldset > label { display: block; font-weight: 600; }
 pre { background: #1c1c1c; color: #e8e8e8; padding: 12px; border-radius: 4px; overflow: auto; max-height: 480px; font-size: 13px; white-space: pre-wrap; }
 
 .window { border: 1px solid var(--line); border-radius: 4px; background: var(--pane); overflow-wrap: anywhere; }
 .pane-title { margin: 0; padding: 8px 12px; background: var(--bar); color: #fff; font-size: 16px; font-weight: 400; }
-.pane { padding: 14px; }
-.panel { border: 1px solid var(--line); padding: 8px 12px; margin: 0; list-style: none; }
-.panel li { padding: 3px 0; }
-.notice { border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 8px 12px; }
-.alert-warning { border-left-color: var(--error); }
-.text-muted { color: var(--muted); }
-.text-warning { color: var(--warn); }
-.text-error { color: var(--error); }
-.text-success { color: var(--ok); }
-#fu_scan_result { overflow-x: auto; }
-table { border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: normal; }
+.pane { padding: 14px 18px; }
 
 dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--text); max-width: 440px; }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
@@ -48,6 +37,4 @@ dialog header { font-weight: 600; }
 #toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10; background: #1c1c1c; color: #fff; padding: 8px 16px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
 footer { margin: 40px 0 16px; text-align: center; font-style: italic; color: var(--muted); }
-/* two columns of settings don't fit on a phone */
-@media (max-width: 560px) { .fu-card [style*="grid-template-columns"] { grid-template-columns: 1fr !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

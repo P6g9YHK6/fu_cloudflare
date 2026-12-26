@@ -7,249 +7,104 @@ Plugins.Fu_Cloudflare = {
 		return div.innerHTML;
 	},
 
-	resetFlareSolverrSession: function() {
-		Notify.progress('Resetting FlareSolverr session...', true);
+	// Runs a method of init.php, show(result) returns the HTML of its answer
+	run: function(progress, params, id, show) {
+		var self = this;
+		Notify.progress(progress, true);
 
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "resetSession"
-		}, function(reply) {
-			var div = document.getElementById("fu_session_result");
-
+		xhr.post("backend.php", Object.assign({op: "PluginHandler", plugin: "fu_cloudflare"}, params), function(reply) {
+			var result;
+			Notify.close();
 			try {
-				var result = JSON.parse(reply);
-
-				Notify.close();
-
-				if (result.success) {
-					document.getElementById("fu_session_status").innerText = result.session ? "Active" : "None";
-					div.innerHTML = "<div class='notice alert alert-info'>" +
-						(result.session
-							? "<strong>Session created:</strong> " + Plugins.Fu_Cloudflare.esc(result.session)
-							: "<strong>" + result.message + "</strong>") +
-						"</div>";
-				} else {
-					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
-						"</div>";
-				}
-			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
+				result = JSON.parse(reply);
+			} catch (e) {
+				result = {success: false, error: reply};
 			}
-		});
-	},
 
-	testFetchFeed: function() {
-		Notify.progress('Fetching feed via FlareSolverr...', true);
-
-		var url = document.getElementById("fu_test_url").value;
-		if (!url) {
-			Notify.close();
-			document.getElementById("fu_test_result").innerHTML = "<div class='notice alert alert-warning'>Please enter a URL.</div>";
-			return;
-		}
-
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "testFetchFeed",
-			test_url: url
-		}, function(reply) {
-			var div = document.getElementById("fu_test_result");
-
-			Notify.close();
-
-			try {
-				var result = JSON.parse(reply);
-				var borderColor = "#ddd";
-				var hasError = false;
-
-				if (!result.success) {
-					borderColor = "#d9534f";
-					hasError = true;
-				}
-
-				var html = "<div style='font-family: monospace; font-size: 11px; line-height: 1.6; background: #fafafa; border: 1px solid " + borderColor + "; border-radius: 4px; padding: 8px 10px; max-height: 350px; overflow-y: auto'>";
-
-				if (result.steps) {
-					for (var i = 0; i < result.steps.length; i++) {
-						var s = result.steps[i];
-						var color = "#333";
-						if (s.step === "Error") color = "#b02a26";
-						else if (s.step === "Skipped") color = "#666";
-						else if (s.step === "Result" && s.detail.indexOf("FAILED") !== -1) color = "#b02a26";
-						else if (s.step === "Result" && s.detail.indexOf("WARNING") !== -1) color = "#855700";
-						else if (s.step === "Result" && s.detail.indexOf("SUCCESS") !== -1) color = "#2b7a2b";
-						var label = "◆ " + s.step;
-						if (s.time !== undefined) label += " [" + s.time.toFixed(2) + "s]";
-						html += "<div style='color: " + color + "'>" +
-							"<strong>" + label + ":</strong> " + Plugins.Fu_Cloudflare.esc(s.detail) +
-							"</div>";
-					}
-				}
-
-				html += "</div>";
-
+			var html = show(result);
+			if (html === undefined) html = self.esc(result.error || "No answer.");
+			var div = document.getElementById(id);
+			if (div) {
+				div.className = "fu-result " + (result.success ? "fu-good" : "fu-bad");
 				div.innerHTML = html;
-			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
-			}
-		});
-	},
-
-	scanFeeds: function() {
-		Notify.progress('Scanning all feeds for Cloudflare challenges...', true);
-
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "scanFeeds"
-		}, function(reply) {
-			var div = document.getElementById("fu_scan_result");
-
-			Notify.close();
-
-			try {
-				var result = JSON.parse(reply);
-
-				if (result.success && result.feeds) {
-					var html = "<table class='prefFeedList' style='width: auto'>" +
-						"<tr><th>Feed</th><th>HTTP</th><th>Challenge</th><th>Challenged</th><th>OK</th><th>Errors</th><th>Ratelimited</th><th>Direct</th><th>Override</th></tr>";
-
-					for (var i = 0; i < result.feeds.length; i++) {
-						var f = result.feeds[i];
-						var challenge = f.is_cloudflare ?
-							"<span class='text-warning'>Yes</span>" :
-							"<span class='text-success'>No</span>";
-						var challenged = f.challenge_count > 0 ?
-							"<span class='text-warning'>" + f.challenge_count + "</span>" :
-							"<span class='text-muted'>0</span>";
-						var status;
-						if (f.excluded) {
-							status = "<span class='text-warning'>Excluded</span>";
-						} else if (f.already_enabled) {
-							status = "<span class='text-success'>Include</span>";
-						} else {
-							status = "<span class='text-muted'>Default</span>";
-						}
-						html += "<tr>" +
-							"<td>" + Plugins.Fu_Cloudflare.esc(f.title) + "</td>" +
-							"<td>" + f.http_code + "</td>" +
-							"<td>" + challenge + "</td>" +
-							"<td>" + challenged + "</td>" +
-							"<td>" + f.ok_count + "</td>" +
-							"<td>" + (f.failed_count > 0 ? "<span class='text-error'>" + f.failed_count + "</span>" : "0") + "</td>" +
-							"<td>" + f.ratelimited_count + "</td>" +
-							"<td>" + f.nochallenge_count + "</td>" +
-							"<td>" + status + "</td>" +
-							"</tr>";
-					}
-
-					html += "</table>" +
-						"<p class='text-muted'>Scanned " + result.feeds.length + " feeds.</p>";
-					div.innerHTML = html;
-				} else {
-					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						Plugins.Fu_Cloudflare.esc(result.error || "Scan failed.") +
-						"</div>";
-				}
-			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
 			}
 		});
 	},
 
 	testFlareSolverr: function() {
-		Notify.progress('Testing FlareSolverr...', true);
+		var self = this;
+		this.run("Testing FlareSolverr...", {method: "testFlareSolverr"}, "fu_flaresolverr_result", function(result) {
+			if (result.success) {
+				return "FlareSolverr " + self.esc(result.version) + " answered in " + self.esc(result.time) + " seconds.";
+			}
+		});
+	},
 
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "testFlareSolverr"
-		}, function(reply) {
-			var div = document.getElementById("fu_flaresolverr_result");
+	testFetchFeed: function() {
+		var self = this;
+		var url = document.getElementById("fu_test_url").value;
+		this.run("Fetching the feed...", {method: "testFetchFeed", test_url: url}, "fu_test_result", function(result) {
+			if (result.steps) {
+				return "<ol class='fu-steps'>" + result.steps.map(function(s) {
+					return "<li><b>" + self.esc(s.step) + "</b><span>" + self.esc(s.detail) +
+						(s.time ? " (" + s.time.toFixed(1) + " s)" : "") + "</span></li>";
+				}).join("") + "</ol>";
+			}
+		});
+	},
 
-			Notify.close();
-
-			try {
-				var result = JSON.parse(reply);
-
-				if (result.success) {
-					div.innerHTML = "<div class='notice alert alert-info'>" +
-						"<strong>FlareSolverr is reachable!</strong> " +
-						"v" + Plugins.Fu_Cloudflare.esc(result.version) + ", " +
-						result.time + "s response time" +
-						"</div>";
-				} else {
-					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
-						"</div>";
-				}
-			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
+	resetFlareSolverrSession: function() {
+		this.run("Starting over...", {method: "resetSession"}, "fu_session_result", function(result) {
+			if (result.success) {
+				return result.session ? "Cleared, a new browser is ready." : "Cleared. FlareSolverr started no new browser, test the connection.";
 			}
 		});
 	},
 
 	resetStats: function() {
-		Notify.progress('Resetting statistics...', true);
-
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "resetStats"
-		}, function(reply) {
-			var div = document.getElementById("fu_reset_stats_result");
-
-			Notify.close();
-
-			try {
-				var result = JSON.parse(reply);
-
-				if (result.success) {
-					["fu_stat_ok", "fu_stat_challenge", "fu_stat_failed", "fu_stat_ratelimited"].forEach(function(id) {
-						document.getElementById(id).innerText = "0";
-					});
-					div.innerHTML = "";
-				} else {
-					div.innerHTML = "<div class='notice alert alert-warning'>" +
-						"<strong>Error:</strong> " + Plugins.Fu_Cloudflare.esc(result.error) +
-						"</div>";
-				}
-			} catch(e) {
-				div.innerHTML = "<div class='notice alert alert-warning'>" + Plugins.Fu_Cloudflare.esc(reply) + "</div>";
+		this.run("Resetting the counts...", {method: "resetStats"}, "fu_reset_stats_result", function(result) {
+			if (result.success) {
+				["ok", "challenge", "failed", "ratelimited"].forEach(function(name) {
+					document.getElementById("fu_stat_" + name).innerText = "0";
+				});
+				return "";
 			}
 		});
 	},
 
+	scanFeeds: function() {
+		var self = this;
+		this.run("Scanning the feeds...", {method: "scanFeeds"}, "fu_scan_result", function(result) {
+			if (!result.feeds) return;
+
+			var blocked = result.feeds.filter(function(f) { return f.is_cloudflare; }).length;
+			var columns = ["Challenges", "Solved", "Errors", "Skipped", "Direct"];
+			return "<p>" + blocked + " of " + result.feeds.length + " feeds are behind Cloudflare.</p>" +
+				"<div class='fu-table' tabindex='0' role='region' aria-label='Scan result'><table>" +
+				"<tr><th>Feed</th><th>Cloudflare</th><th>FlareSolverr</th>" + columns.map(function(name) {
+					return "<th class='fu-num'>" + name + "</th>";
+				}).join("") + "</tr>" +
+				result.feeds.map(function(f) {
+					var answer = f.is_cloudflare ? "<span class='fu-is-bad'>Yes</span>" :
+						f.http_code === 200 ? "<span class='fu-is-good'>No</span>" : "No (HTTP " + self.esc(f.http_code) + ")";
+					var counts = [f.challenge_count, f.ok_count, f.failed_count, f.ratelimited_count, f.nochallenge_count];
+					return "<tr><td>" + self.esc(f.title) + "</td><td>" + answer + "</td><td>" +
+						(f.excluded ? "Never" : f.already_enabled ? "Always" : "Automatic") + "</td>" +
+						counts.map(function(n) { return "<td class='fu-num'>" + self.esc(n) + "</td>"; }).join("") + "</tr>";
+				}).join("") + "</table></div>";
+		});
+	},
+
 	resetFeedOverride: function(feedId, el) {
-		if (!confirm('Reset this feed to default? This clears its include/exclude override, challenge count, and any stored cookies/session for it.')) {
-			return;
-		}
+		if (!confirm("Reset this feed? This forgets its choice, counts, cookies and browser.")) return;
 
-		Notify.progress('Resetting feed...', true);
-
-		xhr.post("backend.php", {
-			op: "PluginHandler",
-			plugin: "fu_cloudflare",
-			method: "resetFeedOverride",
-			feed_id: feedId
-		}, function(reply) {
-			Notify.close();
-
-			try {
-				var result = JSON.parse(reply);
-
-				if (result.success) {
-					var li = el.closest("li");
-					if (li) li.remove();
-				} else {
-					alert("Error: " + result.error);
-				}
-			} catch(e) {
-				alert(reply);
+		this.run("Resetting the feed...", {method: "resetFeedOverride", feed_id: feedId}, "", function(result) {
+			if (result.success) {
+				el.closest("tr").remove();
+			} else {
+				Notify.error(result.error);
 			}
+			return "";
 		});
 	},
 

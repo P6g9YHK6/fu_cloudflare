@@ -1,0 +1,40 @@
+/* The settings page. Colours are mixed with the theme's text colour, so they fit light and dark themes. */
+.fu-cf { max-width: 860px; line-height: 1.45; }
+.fu-cf section { margin-bottom: 16px; padding: 18px 20px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 8px; background: rgba(128, 128, 128, .06); }
+.fu-cf h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+.fu-cf p { margin: 0; }
+.fu-cf .fu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px 24px; }
+.fu-cf .fu-wide { grid-column: 1 / -1; }
+.fu-cf .fu-field > label, .fu-cf .fu-label { display: block; margin-bottom: 4px; font-weight: 600; }
+.fu-cf .fu-field > .dijit, .fu-cf .fu-field > input, .fu-cf .fu-field > select { width: 100%; box-sizing: border-box; margin: 0; }
+.fu-cf .fu-hint { font-size: 13px; opacity: .8; }
+.fu-cf .fu-field > .fu-hint { margin-top: 4px; }
+.fu-cf .fu-check { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: start; }
+.fu-cf .fu-check .fu-hint { grid-column: 2; }
+.fu-cf details { margin-top: 20px; }
+.fu-cf summary { cursor: pointer; font-weight: 600; }
+.fu-cf details[open] > summary { margin-bottom: 16px; }
+.fu-cf .fu-actions { margin-top: 20px; }
+/* what it is on the left, its button on the right */
+.fu-cf .fu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.fu-cf h3 + .fu-row { margin-top: 0; }
+.fu-cf .fu-row > div:first-child { flex: 1 1 300px; }
+.fu-cf .fu-row .dijitTextBox, .fu-cf .fu-row input { width: 100%; box-sizing: border-box; margin: 4px 0 0; }
+.fu-cf .fu-result:not(:empty) { margin-top: 8px; padding: 10px 14px; border-left: 4px solid rgba(128, 128, 128, .6); background: rgba(128, 128, 128, .1); overflow-x: auto; }
+.fu-cf .fu-result.fu-good { border-color: #2b8a3e; }
+.fu-cf .fu-result.fu-bad { border-color: #c92a2a; }
+.fu-cf .fu-steps { margin: 0; padding: 0; list-style: none; }
+.fu-cf .fu-steps li { display: grid; grid-template-columns: 6.5em 1fr; gap: 0 12px; padding: 2px 0; overflow-wrap: anywhere; }
+.fu-cf .fu-steps b { font-weight: 600; }
+.fu-cf .fu-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0; }
+.fu-cf .fu-stats dt { font-weight: 600; }
+.fu-cf .fu-stats dd { margin: 0; }
+.fu-cf .fu-stats span { display: block; font-size: 24px; line-height: 1.3; }
+.fu-cf .fu-table { overflow-x: auto; margin-top: 8px; }
+.fu-cf table { width: 100%; border-collapse: collapse; }
+.fu-cf th, .fu-cf td { padding: 6px 12px 6px 0; border-bottom: 1px solid rgba(128, 128, 128, .25); text-align: left; vertical-align: top; }
+.fu-cf tr:last-child td { border-bottom: 0; }
+.fu-cf .fu-num { text-align: right; }
+.fu-cf .fu-is-good { color: color-mix(in srgb, #2b8a3e 40%, currentColor); }
+.fu-cf .fu-is-bad { color: color-mix(in srgb, #e64545 40%, currentColor); }
+.fu-cf .fu-version { text-align: right; user-select: none; }

@@ -5,15 +5,14 @@ The plugin adds a settings page and one field in the feed editor to Tiny Tiny RS
 ## What works
 
 - Buttons and fields are Tiny Tiny RSS's own controls and are used with the keyboard like the rest of its preferences
-- The help texts next to the settings open on keyboard focus, not only under the mouse
-- Results are written as text ("Yes", "Excluded", "SUCCESS"), never shown by colour alone
+- Every setting has its explanation as text right under it, nothing opens on hover
+- Results are announced by screen readers when they arrive
+- Results are written as text ("Yes", "Never", "Errors"), never shown by colour alone
 - axe-core finds no problem in the [demo](https://p6g9yhk6.github.io/fu_cloudflare/), which is the plugin's own settings page, in light, dark and at phone width. That's checked on every change (`tests/demo_test.mjs`)
 
 ## Known limits
 
-- The checks run on the demo, with the browser's own controls instead of Tiny Tiny RSS's. It hasn't been tested by someone who relies on a screen reader
-- Results of the tests and the scan are not announced by screen readers when they arrive
-- The test result has its own light background, also in dark themes
+- The page is also checked in a real Tiny Tiny RSS (`tests/page_test.mjs`), but only the plugin's own part of it. It hasn't been tested by someone who relies on a screen reader
 - Problems in Tiny Tiny RSS itself can't be fixed here
 
 ## Reporting a problem

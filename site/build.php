@@ -6,8 +6,8 @@ namespace Controls {
 		return "<input type='hidden' name='method' value='$method'>";
 	}
 	function submit_tag(string $text): string { return "<button type='submit'>" . htmlspecialchars($text) . "</button>"; }
-	function checkbox_tag(string $name, bool $checked): string {
-		return "<input type='checkbox' name='$name'" . ($checked ? " checked" : "") . ">";
+	function checkbox_tag(string $name, bool $checked, string $value = "", array $attributes = [], string $id = ""): string {
+		return "<input type='checkbox' name='$name' id='$id'" . ($checked ? " checked" : "") . ">";
 	}
 }
 
@@ -43,7 +43,7 @@ namespace {
 		"{{settings}}" => $settings,
 		"{{editor}}" => $render(fn() => $plugin->hook_prefs_edit_feed(0)),
 		"{{feeds}}" => json_encode($feeds, JSON_HEX_TAG),
-		"{{version}}" => Fu_Cloudflare::VERSION,
+		"{{css}}" => $plugin->get_prefs_css(),
 	]);
 	@mkdir($out, 0755, true);
 	file_put_contents("$out/index.html", $page);

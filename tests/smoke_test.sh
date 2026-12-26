@@ -35,7 +35,7 @@ sudo -u postgres psql -q -c "create role ttrss login password 'ttrss'" \
 export TTRSS_DB_HOST=127.0.0.1 TTRSS_DB_PORT=5432 TTRSS_DB_USER=ttrss TTRSS_DB_NAME=ttrss TTRSS_DB_PASS=ttrss
 export TTRSS_SELF_URL_PATH=$rss TTRSS_PLUGINS=auth_internal
 mkdir -p "$dir/plugins.local/fu_cloudflare"
-cp "$here/../init.php" "$here/../init.js" "$dir/plugins.local/fu_cloudflare/"
+cp "$here/../init.php" "$here/../init.js" "$here/../init.css" "$dir/plugins.local/fu_cloudflare/"
 cd "$dir"
 php update.php --update-schema=force-yes > /dev/null
 php update.php --user-set-password admin:test-pass > /dev/null
@@ -69,6 +69,11 @@ contains "the connection test works" '"version":"3.4.6"' "$(plugin testFlareSolv
 contains "the test fetch gets through Cloudflare" SUCCESS "$(plugin testFetchFeed --data-urlencode "test_url=$site/closed")"
 check "the scan finds the feeds behind Cloudflare" "closed unsolvable" \
   "$(plugin scanFeeds | python3 -c 'import json, sys; print(*[f["title"] for f in json.load(sys.stdin)["feeds"] if f["is_cloudflare"]])')"
+
+if [ -d "$here/../node_modules" ]; then
+  # the settings page in the real interface, light and dark
+  node "$here/page_test.mjs" "$rss" "$dir/pictures" || failed=$((failed + 1))
+fi
 
 update() {
   php update.php --update-feed "$(sql "select id from ttrss_feeds where feed_url = '$site/$1'")" --log-level 1 \

@@ -34,7 +34,7 @@ Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSo
    git clone https://github.com/P6g9YHK6/fu_cloudflare.git
    ```
 
-3. In Preferences → Feeds → Cloudflare Bypass, check the FlareSolverr URL, press **Save Configuration**, then **Test Connection**.
+3. In Preferences → Feeds → Plugins → Cloudflare Bypass, check the FlareSolverr address, press **Save**, then **Test connection**.
 
 Feeds behind Cloudflare are found and solved from the next update on. Updating the plugin is a `git pull` in its folder.
 
@@ -49,27 +49,32 @@ Feeds behind Cloudflare are found and solved from the next update on. Updating t
 
 ## Usage
 
-Nothing to do per feed in the default mode. To force or forbid FlareSolverr for one feed: right-click it, Edit feed, and pick an option under **Cloudflare Bypass**. **Scan Now** in the settings lists which feeds answer with a challenge.
+Nothing to do per feed in the default mode. To force or forbid FlareSolverr for one feed: right-click it, Edit feed, and pick an option under **Cloudflare Bypass**. **Scan feeds** in the settings lists which feeds answer with a challenge.
 
 ## Configuration
 
-In Preferences → Feeds → Cloudflare Bypass. Settings are per Tiny Tiny RSS user.
+In Preferences → Feeds → Plugins → Cloudflare Bypass. Settings are per Tiny Tiny RSS user.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Mode | Auto-detect | Auto-detect Cloudflare, only the feeds chosen in the feed editor, all feeds, or disabled |
-| Connection mode | Cookie passthrough | **Cookie passthrough** sends the stored clearance cookies along, **Persistent session** keeps a browser open in FlareSolverr (100 to 200 MB), **Stateless** starts a fresh one each time |
-| Max timeout | 60000 ms | How long FlareSolverr may take for a page |
-| Max concurrent | 2 | FlareSolverr requests at the same time, 0 for no limit |
-| FlareSolverr URL | `http://localhost:8191` | Must be reachable from the Tiny Tiny RSS server or container |
-| Per-feed sessions | off | A browser session for each feed instead of a shared one |
-| Retry on transient failure | on | Try again when a request fails or the challenge isn't solved |
-| Anonymous usage counter | on | See [Good to know](#good-to-know) |
-| Retry count, base delay, delay factor | 5, 1 s, 2 | Waits 1, 2, 4, 8 and 16 seconds |
+| FlareSolverr address | `http://localhost:8191` | Must be reachable from the Tiny Tiny RSS server or container |
+| Feeds that use it | Automatic | **Automatic** looks for a challenge at each update, or only chosen feeds, all feeds, none |
+| Between requests | Keep the cookies | **Keep the cookies** sends the clearance cookies along, **Keep a browser open** in FlareSolverr takes 100 to 200 MB, **Keep nothing** starts a fresh browser each time |
+| Count solved challenges on GitHub | on | See [Good to know](#good-to-know) |
+
+Under **Advanced**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Longest wait for a page | 60000 ms | How long FlareSolverr may take |
+| Requests at the same time | 2 | 0 for no limit |
+| Try again when it fails | on | When a request fails or the challenge isn't solved |
+| Number of tries, first pause, longer pause each time | 5, 1 s, 2 | Waits 1, 2, 4, 8 and 16 seconds |
+| A browser for each feed | off | Instead of a shared one |
 
 ## Good to know
 
-- **Nothing happens until the settings are saved once**, even if the FlareSolverr URL shown is already right.
+- **Nothing happens until the settings are saved once**, even if the FlareSolverr address shown is already right.
 - **The usage counter is on by default.** Each solved feed downloads a tiny file from this repo's GitHub releases, which feeds the "challenges solved" badge. GitHub sees the server's IP address, as with any download; no feed or address is sent. It can be turned off in the settings.
 - **Feeds with a login or password are never sent to FlareSolverr**, which can't log in to them.
 - **`localhost` inside a container is the container itself.** With Docker, use the FlareSolverr container's name, such as `http://flaresolverr:8191`.
@@ -80,12 +85,12 @@ In Preferences → Feeds → Cloudflare Bypass. Settings are per Tiny Tiny RSS u
 
 If feeds are still failing:
 
-1. Press **Test Connection** in the settings to see if FlareSolverr can be reached.
-2. Try the feed's address in **Test Feed Fetch**: it shows every step.
+1. Press **Test connection** in the settings to see if FlareSolverr can be reached.
+2. Try the feed's address in **Test feed**: it shows every step.
 3. Run `php update.php --update-feed <id> --log-level 1` and look for the `fu_cloudflare:` lines.
-4. Press **Reset Session** (persistent session mode) to start a new browser in FlareSolverr.
-5. Raise **Max timeout** if the challenge takes longer, for example to 120000 ms.
-6. If every request is counted as **Ratelimited**, an update was killed halfway and its slot is still taken: delete `fu_cloudflare_semaphore` from the server's temporary folder.
+4. Press **Start over** to forget the cookies and start a new browser in FlareSolverr.
+5. Raise **Longest wait for a page** (under Advanced) if the challenge takes longer, for example to 120000 ms.
+6. If every request is counted as **Skipped**, an update was killed halfway and its slot is still taken: delete `fu_cloudflare_semaphore` from the server's temporary folder.
 7. Look at FlareSolverr's own log: `docker logs flaresolverr`.
 
 ## For Plugin Developers: Inter-Plugin API

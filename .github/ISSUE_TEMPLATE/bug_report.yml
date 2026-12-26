@@ -20,22 +20,22 @@ body:
     id: flaresolverr
     attributes:
       label: FlareSolverr version
-      description: Shown by **Test Connection** in the plugin's settings.
+      description: Shown by **Test connection** in the plugin's settings.
       placeholder: 3.4.6
     validations:
       required: true
   - type: dropdown
     id: mode
     attributes:
-      label: Mode
-      options: [Auto-detect Cloudflare, Per-feed toggle, All feeds]
+      label: Feeds that use it
+      options: [Automatic, Only chosen feeds, All feeds]
     validations:
       required: true
   - type: dropdown
     id: connection
     attributes:
-      label: Connection mode
-      options: [Cookie passthrough, Persistent session, Stateless]
+      label: Between requests
+      options: [Keep the cookies, Keep a browser open, Keep nothing]
     validations:
       required: true
   - type: input
@@ -54,6 +54,6 @@ body:
     attributes:
       label: Logs
       description: |
-        The result of **Test Feed Fetch**, or the `fu_cloudflare:` lines of `php update.php --update-feed <id> --log-level 1`.
+        The result of **Test feed**, or the `fu_cloudflare:` lines of `php update.php --update-feed <id> --log-level 1`.
         For errors of FlareSolverr itself: `docker logs flaresolverr`. Remove anything private.
       render: text

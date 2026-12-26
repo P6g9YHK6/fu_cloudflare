@@ -15,7 +15,7 @@ php tests/plugin_test.php                  # must pass
 
 If the settings page changed, also run the demo test, see [Build](README.md#build).
 
-CI runs the same on PHP 8.2 to 8.4 and tries the plugin in a real Tiny Tiny RSS (`tests/smoke_test.sh`, made for GitHub's runners only). Cloudflare and FlareSolverr are stand-ins there, so also try a change to the fetching on a real protected feed with **Test Feed Fetch**.
+CI runs the same on PHP 8.2 to 8.4 and tries the plugin in a real Tiny Tiny RSS (`tests/smoke_test.sh`, made for GitHub's runners only). Cloudflare and FlareSolverr are stand-ins there, so also try a change to the fetching on a real protected feed with **Test feed**.
 
 ## Commits
 

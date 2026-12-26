@@ -26,19 +26,8 @@
 		input.type = input.getAttribute("dojoType").includes("Number") ? "number" : "text";
 		if (input.type === "number") input.step = input.name === "retry_base_delay" ? 0.1 : 1;
 	}
-	for (const button of pane.querySelectorAll("button:not([type])")) button.type = "button";
-	for (const field of document.querySelectorAll("fieldset")) {
-		const input = $("select, input", field);
-		if (!input || field.querySelector(".checkbox")) continue;
-		input.setAttribute("aria-label", $("label", field).firstChild.textContent.trim().replace(/:$/, ""));
-	}
-	$("#fu_test_url").setAttribute("aria-label", "Feed address to test");
+	$("#editor select").setAttribute("aria-label", "Use FlareSolverr");
 	$("#fu_test_url").value = $("#fu_test_url").placeholder = feeds[0].feed_url;
-
-	// scrolls sideways on a phone, also with the keyboard
-	for (const [name, value] of [["tabindex", "0"], ["role", "region"], ["aria-label", "Scan result"]]) {
-		$("#fu_scan_result").setAttribute(name, value);
-	}
 
 	const values = () => Object.fromEntries(new FormData(form));
 	settings = values();
@@ -134,12 +123,12 @@
 	editor.addEventListener("close", () => {
 		if (editor.returnValue !== "save") return;
 		edited.choice = $("select", editor).value;
-		const row = [...pane.querySelectorAll("li")].find((li) => li.textContent.includes(edited.feed_url));
-		if (row) $("span[title]", row).outerHTML = { include: "<span title='Manually included'>✅</span>",
-			exclude: "<span title='Manually excluded'>❌</span>", "": "<span title='Auto-detected'>🔃</span>" }[edited.choice];
-		const count = (choice) => feeds.filter((f) => f.choice === choice).length;
-		$("ul + p", pane).textContent = `${count("include")} included, ${count("exclude")} excluded, ` +
-			`${feeds.filter((f) => f.cloudflare && !f.choice).length} auto-detected`;
+		const row = $(`tr[data-feed="${edited.id}"]`, pane);
+		if (row) {
+			row.cells[1].textContent = $("select", editor).selectedOptions[0].text.trim();
+			row.cells[3].innerHTML = edited.choice &&
+				`<a href="#" onclick="Plugins.Fu_Cloudflare.resetFeedOverride(${edited.id}, this); return false;">Reset</a>`;
+		}
 		Notify.info(edited.title + ": " + $("select", editor).selectedOptions[0].text.trim());
 	});
 

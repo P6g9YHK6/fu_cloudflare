@@ -5,5 +5,5 @@
 ## Checklist
 
 - [ ] `php -l init.php`, `node --check init.js` and `php tests/plugin_test.php` pass
-- [ ] Tried with **Test Feed Fetch** on a feed behind Cloudflare (if fetching changed)
+- [ ] Tried with **Test feed** on a feed behind Cloudflare (if fetching changed)
 - [ ] README updated (if behaviour or settings changed)
