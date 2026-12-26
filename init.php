@@ -279,7 +279,7 @@ class Fu_Cloudflare extends Plugin {
 		$mode = clean($_POST["mode"] ?? "per_feed");
 		$flaresolverr_url = clean($_POST["flaresolverr_url"] ?? "");
 		$max_timeout = (int)($_POST["max_timeout"] ?? 60000);
-		$max_concurrent = (int)($_POST["max_concurrent"] ?? 3);
+		$max_concurrent = (int)($_POST["max_concurrent"] ?? 2);
 		$connection_mode = clean($_POST["connection_mode"] ?? "persistent");
 		$per_feed = checkbox_to_sql_bool($_POST["per_feed_sessions"] ?? "") ? "1" : "0";
 		$retry_on_failure = checkbox_to_sql_bool($_POST["retry_on_failure"] ?? "") ? "1" : "0";

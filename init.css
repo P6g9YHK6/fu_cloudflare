@@ -15,6 +15,10 @@
 .fu-cf summary { cursor: pointer; font-weight: 600; }
 .fu-cf details[open] > summary { margin-bottom: 16px; }
 .fu-cf .fu-actions { margin-top: 20px; }
+/* Tiny Tiny RSS's own controls: no outer margins, text in the middle */
+.fu-cf .dijitButton { margin: 0; }
+.fu-cf .dijitSelect td { vertical-align: middle; }
+.fu-cf .dijitSelect .dijitButtonContents { padding-top: 0; padding-bottom: 0; }
 /* what it is on the left, its button on the right */
 .fu-cf .fu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
 .fu-cf h3 + .fu-row { margin-top: 0; }
@@ -37,6 +41,6 @@
 .fu-cf th, .fu-cf td { padding: 6px 12px 6px 0; border-bottom: 1px solid rgba(128, 128, 128, .25); text-align: left; vertical-align: top; }
 .fu-cf tr:last-child td { border-bottom: 0; }
 .fu-cf .fu-num { text-align: right; }
-.fu-cf .fu-is-good { color: color-mix(in srgb, #2b8a3e 40%, currentColor); }
-.fu-cf .fu-is-bad { color: color-mix(in srgb, #e64545 40%, currentColor); }
+.fu-cf .fu-is-good { color: color-mix(in srgb, #2b8a3e 25%, currentColor); }
+.fu-cf .fu-is-bad { color: color-mix(in srgb, #e64545 25%, currentColor); }
 .fu-cf .fu-version { text-align: right; user-select: none; }

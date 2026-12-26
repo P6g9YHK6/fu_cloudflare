@@ -41,9 +41,13 @@ php update.php --update-schema=force-yes > /dev/null
 php update.php --user-set-password admin:test-pass > /dev/null
 sql "insert into ttrss_user_prefs2 (owner_uid, pref_name, value)
      select id, '_ENABLED_PLUGINS', 'fu_cloudflare' from ttrss_users where login = 'admin'"
-for feed in open closed unsolvable; do
-  sql "insert into ttrss_feeds (owner_uid, title, feed_url) select id, '$feed', '$site/$feed' from ttrss_users where login = 'admin'"
-done
+while read -r feed title; do
+  sql "insert into ttrss_feeds (owner_uid, title, feed_url) select id, '$title', '$site/$feed' from ttrss_users where login = 'admin'"
+done << 'E'
+closed Comic of the Day
+open Garden Notes
+unsolvable Security Digest
+E
 
 FU_STATE=$dir/requests.log PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8481 "$here/router.php" > "$dir/router.log" 2>&1 &
 PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8480 -t . > "$dir/server.log" 2>&1 &
@@ -67,8 +71,8 @@ contains "the settings are saved" '"success":true' "$(plugin save -d mode=auto -
   -d "flaresolverr_url=$site" -d retry_on_failure=on -d retry_count=1 -d retry_base_delay=0.1)"
 contains "the connection test works" '"version":"3.4.6"' "$(plugin testFlareSolverr)"
 contains "the test fetch gets through Cloudflare" SUCCESS "$(plugin testFetchFeed --data-urlencode "test_url=$site/closed")"
-check "the scan finds the feeds behind Cloudflare" "closed unsolvable" \
-  "$(plugin scanFeeds | python3 -c 'import json, sys; print(*[f["title"] for f in json.load(sys.stdin)["feeds"] if f["is_cloudflare"]])')"
+check "the scan finds the feeds behind Cloudflare" "Comic of the Day, Security Digest" \
+  "$(plugin scanFeeds | python3 -c 'import json, sys; print(*[f["title"] for f in json.load(sys.stdin)["feeds"] if f["is_cloudflare"]], sep=", ")')"
 
 if [ -d "$here/../node_modules" ]; then
   # the settings page in the real interface, light and dark
