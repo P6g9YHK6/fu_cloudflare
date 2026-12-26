@@ -14,10 +14,10 @@ Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSo
 
 **[Try the settings in the browser](https://p6g9yhk6.github.io/fu_cloudflare/)**: a demo of the real page, nothing to install.
 
-<img width="1140" height="773" alt="The plugin's settings in the dark theme: mode set to Auto-detect Cloudflare, connection mode Cookie passthrough, timeout, FlareSolverr URL, retry settings and a save button" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
-<img width="1130" height="523" alt="Statistics with 15855 successful fetches and 518 challenges, the Scan Now button, and a list of feeds found behind Cloudflare with how often each was challenged" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
-
-<img width="718" height="580" alt="The Plugins tab of the feed editor, with FlareSolverr set to Default, Always bypass or Never use for this feed" src="https://github.com/user-attachments/assets/204946c1-1bd9-4a5f-8a80-3566bc115120" />
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
+<img src="docs/settings-light.png" width="770" alt="The settings page in Tiny Tiny RSS, in three cards. Settings: the FlareSolverr address, which feeds use it and what is kept between requests. Test: FlareSolverr answered. Feeds: counts, and a scan that found 2 of 3 feeds behind Cloudflare">
+</picture>
 
 ## Quick start
 
