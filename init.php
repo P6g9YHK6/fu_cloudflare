@@ -57,7 +57,7 @@ class Fu_Cloudflare extends Plugin {
 	}
 
 	private function help_icon($text) {
-		return "<span class='fu-help'><span class='fu-help-icon'>?</span><span class='fu-help-text'>" . htmlspecialchars($text) . "</span></span>";
+		return "<span class='fu-help' tabindex='0'><span class='fu-help-icon' aria-hidden='true'>?</span><span class='fu-help-text' role='note'>" . htmlspecialchars($text) . "</span></span>";
 	}
 
 	function hook_prefs_tab($args) {
@@ -149,7 +149,7 @@ class Fu_Cloudflare extends Plugin {
 						</fieldset>
 
 						<fieldset>
-							<label><?= __('Max concurrent:') ?> <?= $this->help_icon('Parallel FlareSolverr requests. Each uses ~200-400MB RAM on the FS server. 0 = unlimited. Default 3.') ?></label>
+							<label><?= __('Max concurrent:') ?> <?= $this->help_icon('Parallel FlareSolverr requests. Each uses ~200-400MB RAM on the FS server. 0 = unlimited. Default 2.') ?></label>
 							<input dojoType='dijit.form.NumberSpinner' name='max_concurrent'
 								value='<?= $max_concurrent ?>' smallDelta='1' min='0' max='20'
 								title='<?= __('0 = unlimited') ?>'>
@@ -251,7 +251,7 @@ class Fu_Cloudflare extends Plugin {
 				<h3><?= __('Feeds & Statistics') ?></h3>
 				<div style='display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px'>
 					<span><strong><?= __('OK:') ?></strong> <span id='fu_stat_ok'><?= $stats['requests_ok'] ?></span> <?= $this->help_icon('Successful fetches since last reset.') ?></span>
-					<span><strong><?= __('Challenges:') ?></strong> <span id='fu_stat_challenge' class='text-warning'><?= $stats['requests_challenge'] ?></span> <?= $this->help_icon('FlareSolverr returned a challenge page — it could not solve the challenge.') ?></span>
+					<span><strong><?= __('Challenges:') ?></strong> <span id='fu_stat_challenge' class='text-warning'><?= $stats['requests_challenge'] ?></span> <?= $this->help_icon('FlareSolverr returned a challenge page: it could not solve the challenge.') ?></span>
 					<span><strong><?= __('Errors:') ?></strong> <span id='fu_stat_failed' class='text-error'><?= $stats['requests_failed'] ?></span> <?= $this->help_icon('Network or server errors during fetch.') ?></span>
 					<span><strong><?= __('Ratelimited:') ?></strong> <span id='fu_stat_ratelimited'><?= $stats['requests_ratelimited'] ?></span> <?= $this->help_icon('Requests skipped due to rate limiter.') ?></span>
 					<button dojoType='dijit.form.Button' onclick='Plugins.Fu_Cloudflare.resetStats()'>
@@ -329,7 +329,7 @@ class Fu_Cloudflare extends Plugin {
 			.fu-help { position: relative; cursor: help; }
 			.fu-help-icon { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: rgba(128,128,128,0.4); color: inherit; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; margin-left: 4px; vertical-align: middle; }
 			.fu-help-text { display: none; position: absolute; left: 0; top: 22px; z-index: 1000; background: #333; color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 12px; white-space: normal; width: 320px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-			.fu-help:hover .fu-help-text { display: block; }
+			.fu-help:hover .fu-help-text, .fu-help:focus .fu-help-text { display: block; }
 		</style>
 		<?php
 	}
@@ -482,7 +482,7 @@ class Fu_Cloudflare extends Plugin {
 					"time" => $t(),
 					"title" => $probe_title,
 					"body_size" => strlen($probe_body),
-					"note" => "Probe returned clean HTML — FlareSolverr not needed for this URL",
+					"note" => "Probe returned clean HTML, FlareSolverr not needed for this URL",
 				]);
 				return;
 			}
@@ -519,13 +519,13 @@ class Fu_Cloudflare extends Plugin {
 		if ($retry_on_failure === "1" && $retry_count > 0) {
 			for ($attempt = 1; $attempt <= $retry_count; $attempt++) {
 				if ($result['success'] && !$this->is_cloudflare_challenge($result['data'])) {
-					$steps[] = ["step" => "Fetch", "detail" => "Attempt $attempt: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . " — OK", "time" => $t()];
+					$steps[] = ["step" => "Fetch", "detail" => "Attempt $attempt: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . ": OK", "time" => $t()];
 					break;
 				}
 
 				$delay = $this->get_retry_delay($attempt);
 				$cf_status = isset($result['data']) && $this->is_cloudflare_challenge($result['data']) ? "CF-CHALLENGE" : "FAILED";
-				$steps[] = ["step" => "Fetch", "detail" => "Attempt $attempt: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data'] ?? '') . " bytes, cookies=" . count($result['cookies'] ?? []) . " — $cf_status. Retrying after {$delay}s...", "time" => $t()];
+				$steps[] = ["step" => "Fetch", "detail" => "Attempt $attempt: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data'] ?? '') . " bytes, cookies=" . count($result['cookies'] ?? []) . ": $cf_status. Retrying after {$delay}s...", "time" => $t()];
 				usleep((int)($delay * 1000000));
 				$result = $this->fetch_via_flaresolverr($url, $flaresolverr_url, $session, $cookies, $ua);
 			}
@@ -550,13 +550,13 @@ class Fu_Cloudflare extends Plugin {
 			$result = $this->fetch_via_flaresolverr($url, $flaresolverr_url, $session, $cookies, $ua);
 			if ($result['success'] && !$this->is_cloudflare_challenge($result['data'])) {
 				$is_cf = false;
-				$steps[] = ["step" => "Fetch", "detail" => "Fresh session: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . " — SUCCESS", "time" => $t()];
+				$steps[] = ["step" => "Fetch", "detail" => "Fresh session: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . ": SUCCESS", "time" => $t()];
 			}
 		}
 
 		$http_code = $result['http_code'] ?? '?';
 		if ($is_cf) {
-			$steps[] = ["step" => "Result", "detail" => "HTTP $http_code, " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . ", UA=" . ($result['user_agent'] ?? 'none') . " — FAILED: Cloudflare challenge not solved", "time" => $t()];
+			$steps[] = ["step" => "Result", "detail" => "HTTP $http_code, " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . ", UA=" . ($result['user_agent'] ?? 'none') . ": FAILED: Cloudflare challenge not solved", "time" => $t()];
 		} else {
 			$title = '';
 			if (preg_match('/<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/title>/is', $result['data'], $m)) {
@@ -567,7 +567,7 @@ class Fu_Cloudflare extends Plugin {
 			}
 			$detail = "HTTP $http_code, " . strlen($result['data']) . " bytes, cookies=" . count($result['cookies'] ?? []) . ", UA=" . ($result['user_agent'] ?? 'none');
 			if ($title) $detail .= ", title=\"$title\"";
-			$detail .= " — SUCCESS";
+			$detail .= ": SUCCESS";
 			$steps[] = ["step" => "Result", "detail" => $detail, "time" => $t()];
 		}
 
@@ -1090,7 +1090,7 @@ class Fu_Cloudflare extends Plugin {
 			if ($result['success']) {
 				if (!empty($result['user_agent']) || !empty($result['cookies'])) {
 					Debug::log(sprintf(
-						"fu_cloudflare: meta — solved=%s, ua=%s, cookies=%d",
+						"fu_cloudflare: meta, solved=%s, ua=%s, cookies=%d",
 						!empty($result['challenge_solved']) ? 'true' : 'false',
 						$result['user_agent'] ?? '-',
 						count($result['cookies'] ?? [])
