@@ -125,8 +125,8 @@
 		edited.choice = $("select", editor).value;
 		const row = $(`tr[data-feed="${edited.id}"]`, pane);
 		if (row) {
-			row.cells[1].textContent = $("select", editor).selectedOptions[0].text.trim();
-			row.cells[3].innerHTML = edited.choice &&
+			row.cells[1].textContent = $("select", editor).selectedOptions[0].text.trim() + " ";
+			if (edited.choice) row.cells[1].innerHTML +=
 				`<a href="#" onclick="Plugins.Fu_Cloudflare.resetFeedOverride(${edited.id}, this); return false;">Reset</a>`;
 		}
 		Notify.info(edited.title + ": " + $("select", editor).selectedOptions[0].text.trim());

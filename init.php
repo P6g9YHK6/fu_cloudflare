@@ -258,15 +258,15 @@ class Fu_Cloudflare extends Plugin {
 		$sth->execute($ids);
 
 		echo "<div class='fu-table'><table id='fu_feeds'><tr><th>" . __('Feed') . "</th><th>" . __('FlareSolverr') . "</th><th class='fu-num'>" .
-			__('Challenges') . "</th><th><span class='fu-hint'>" . __('Edit') . "</span></th></tr>";
+			__('Challenges') . "</th></tr>";
 		foreach ($sth as $f) {
 			$id = (int)$f['id'];
 			$choice = in_array($id, $enabled) ? __('Always') : (in_array($id, $excluded) ? __('Never') : __('Automatic'));
 			$reset = $choice === __('Automatic') ? "" :
-				"<a href='#' onclick='Plugins.Fu_Cloudflare.resetFeedOverride($id, this); return false;'>" . __('Reset') . "</a>";
+				" <a href='#' onclick='Plugins.Fu_Cloudflare.resetFeedOverride($id, this); return false;'>" . __('Reset') . "</a>";
 			echo "<tr data-feed='$id'><td><a href='#' onclick='CommonDialogs.editFeed($id); return false;'>" . htmlspecialchars($f['title']) .
-				"</a><p class='fu-hint'>" . htmlspecialchars($f['feed_url']) . "</p></td><td>$choice</td><td class='fu-num'>" .
-				(int)($challenges[(string)$id] ?? 0) . "</td><td>$reset</td></tr>";
+				"</a><p class='fu-hint'>" . htmlspecialchars($f['feed_url']) . "</p></td><td>$choice$reset</td><td class='fu-num'>" .
+				(int)($challenges[(string)$id] ?? 0) . "</td></tr>";
 		}
 		echo "</table></div>";
 	}

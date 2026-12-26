@@ -31,15 +31,9 @@ try {
 		await page.goto(rss + "/prefs.php");
 		await page.waitForFunction(() => window.dijit?.byId("feedsTab") && !document.querySelector("#overlay")?.offsetHeight);
 		await page.evaluate(() => dijit.byId("pref-tabs").selectChild(dijit.byId("feedsTab")));
-		// opens every level the plugin's page is in
 		await page.waitForSelector(".fu-cf");
-		await page.evaluate(() => {
-			for (let node = document.querySelector(".fu-cf"); node; node = node.parentElement) {
-				const widget = node.id && dijit.byId(node.id);
-				const parent = widget?.getParent?.();
-				if (parent?.selectChild && widget.id !== "feedsTab") parent.selectChild(widget, false);
-			}
-		});
+		await page.evaluate(() => [...document.querySelectorAll("#feedsTab .dijitTab")]
+			.find((tab) => tab.innerText.includes("Plugins")).click());
 		await page.waitForSelector("#fu_flaresolverr_url", { visible: true });
 		for (const [label, id, part] of [["Test connection", "fu_flaresolverr_result", "answered in"],
 			["Scan feeds", "fu_scan_result", "behind Cloudflare"]]) {
