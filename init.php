@@ -526,7 +526,7 @@ class Fu_Cloudflare extends Plugin {
 				$delay = $this->get_retry_delay($attempt);
 				$cf_status = isset($result['data']) && $this->is_cloudflare_challenge($result['data']) ? "CF-CHALLENGE" : "FAILED";
 				$steps[] = ["step" => "Fetch", "detail" => "Attempt $attempt: HTTP " . ($result['http_code'] ?? '?') . ", " . strlen($result['data'] ?? '') . " bytes, cookies=" . count($result['cookies'] ?? []) . " — $cf_status. Retrying after {$delay}s...", "time" => $t()];
-				sleep($delay);
+				usleep((int)($delay * 1000000));
 				$result = $this->fetch_via_flaresolverr($url, $flaresolverr_url, $session, $cookies, $ua);
 			}
 		}
@@ -722,7 +722,7 @@ class Fu_Cloudflare extends Plugin {
 				if (!$should_retry) break;
 
 				$delay = $this->get_retry_delay($attempt);
-				sleep($delay);
+				usleep((int)($delay * 1000000));
 				$result = $this->fetch_with_rate_limit($fetch_url, $flaresolverr_url, $session, $cookies, $ua, $feed);
 				if ($backup_timeout !== null) {
 					$this->host->set($this, "max_timeout", $backup_timeout);
@@ -742,7 +742,7 @@ class Fu_Cloudflare extends Plugin {
 			return $result['data'];
 		}
 
-		if ($this->is_cloudflare_challenge($result['data'])) {
+		if ($this->is_cloudflare_challenge($result['data'] ?? '')) {
 			$this->increment_stat('stats_requests_challenge', $feed);
 			$this->increment_challenge_count($feed);
 			Debug::log("fu_cloudflare: FlareSolverr returned a challenge for feed $feed", Debug::LOG_VERBOSE);
@@ -1231,7 +1231,7 @@ class Fu_Cloudflare extends Plugin {
 				if (!empty($result['success']) && !$this->is_cloudflare_challenge($result['data'])) break;
 
 				$delay = $this->get_retry_delay($attempt);
-				sleep($delay);
+				usleep((int)($delay * 1000000));
 				$result = $this->fetch_with_rate_limit($url, $flaresolverr_url, $session);
 			}
 		}
