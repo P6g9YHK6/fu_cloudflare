@@ -16,7 +16,10 @@ Things that matter most:
 
 - The prefs tab and its AJAX handlers (missing access checks, CSRF, XSS in the settings or the scan table)
 - Server-side request forgery through the FlareSolverr URL, the Test Feed Fetch box or the inter-plugin API
+- Titles and errors from feeds or FlareSolverr running as code in the settings page
 - Cookies or credentials from a feed leaking to another feed or user
 - Anything that lets one tt-rss user change another user's feeds or settings
 
 Out of scope: bugs in FlareSolverr or tt-rss themselves (report those upstream), and a FlareSolverr instance exposed to the internet without auth.
+
+🐤

@@ -1,0 +1,59 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Plugin commit
+      description: "`git -C plugins.local/fu_cloudflare log -1 --format=%h`, or the date it was downloaded."
+    validations:
+      required: true
+  - type: input
+    id: ttrss
+    attributes:
+      label: Tiny Tiny RSS and PHP versions, and how they run
+      placeholder: 25.12 with PHP 8.4, Docker image supahgreg/tt-rss
+    validations:
+      required: true
+  - type: input
+    id: flaresolverr
+    attributes:
+      label: FlareSolverr version
+      description: Shown by **Test Connection** in the plugin's settings.
+      placeholder: 3.4.6
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Auto-detect Cloudflare, Per-feed toggle, All feeds]
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection mode
+      options: [Cookie passthrough, Persistent session, Stateless]
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: Feed address
+      description: Leave it out if it is private or holds a key.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce, what happened and what was expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        The result of **Test Feed Fetch**, or the `fu_cloudflare:` lines of `php update.php --update-feed <id> --log-level 1`.
+        For errors of FlareSolverr itself: `docker logs flaresolverr`. Remove anything private.
+      render: text
