@@ -636,6 +636,12 @@ class Fu_Cloudflare extends Plugin {
 			return $feed_data;
 		}
 
+		// FlareSolverr can't log in, and the login page must not end up as the feed
+		if ($auth_login || $auth_pass) {
+			Debug::log("fu_cloudflare: feed $feed has a password, letting tt-rss handle it", Debug::LOG_VERBOSE);
+			return $feed_data;
+		}
+
 		$flaresolverr_url = $this->host->get($this, "flaresolverr_url", "");
 		if (!$flaresolverr_url) {
 			Debug::log("fu_cloudflare: FlareSolverr URL not configured", Debug::LOG_VERBOSE);
