@@ -10,58 +10,79 @@ Tiny Tiny RSS plugin to bypass Cloudflare protection for RSS feeds using FlareSo
 > [!NOTE]
 > This project is feature complete. No activity on the repo does not mean it's dead, just that there is nothing more to do. If something needs changing, please [open an issue](https://github.com/P6g9YHK6/fu_cloudflare/issues).
 
-<img width="1140" height="773" alt="image" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
-<img width="1130" height="523" alt="image" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
+<img width="1140" height="773" alt="The plugin's settings in the dark theme: mode set to Auto-detect Cloudflare, connection mode Cookie passthrough, timeout, FlareSolverr URL, retry settings and a save button" src="https://github.com/user-attachments/assets/9d2fd314-ab2e-448b-a70f-7a383e572703" />
+<img width="1130" height="523" alt="Statistics with 15855 successful fetches and 518 challenges, the Scan Now button, and a list of feeds found behind Cloudflare with how often each was challenged" src="https://github.com/user-attachments/assets/dcdb578e-4ae3-411d-912e-33410a882f0c" />
 
-<img width="718" height="580" alt="image" src="https://github.com/user-attachments/assets/204946c1-1bd9-4a5f-8a80-3566bc115120" />
+<img width="718" height="580" alt="The Plugins tab of the feed editor, with FlareSolverr set to Default, Always bypass or Never use for this feed" src="https://github.com/user-attachments/assets/204946c1-1bd9-4a5f-8a80-3566bc115120" />
+
+## Quick start
+
+1. Start [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), for example with Docker:
+
+   ```
+   docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr:latest
+   ```
+
+2. Clone the plugin into Tiny Tiny RSS, then enable it in Preferences → Plugins:
+
+   ```
+   cd /path/to/tt-rss/plugins.local
+   git clone https://github.com/P6g9YHK6/fu_cloudflare.git
+   ```
+
+3. In Preferences → Feeds → Cloudflare Bypass, check the FlareSolverr URL, press **Save Configuration**, then **Test Connection**.
+
+Feeds behind Cloudflare are found and solved from the next update on. Updating the plugin is a `git pull` in its folder.
 
 ## Features
 
-- Routes feed fetching through FlareSolverr to bypass Cloudflare JS challenges
-- Per-feed toggle: enable only for specific feeds in the feed editor
-- FlareSolverr session management: persistent browser context for multi-step PoW challenges
-- Retry on challenge: detects if FlareSolverr returned a challenge page and retries with session
-
-## Installation
-
-1. Clone this plugin to the TT-RSS plugin directory:
-
-```
-cd /path/to/tt-rss/plugins.local
-git clone https://github.com/P6g9YHK6/fu_cloudflare.git
-```
-
-2. Enable the plugin in Preferences → Plugins.
-3. Deploy FlareSolverr (Docker):
-
-```
-docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr:latest
-```
-
-## Configuration
-
-Configure the following in Preferences → Feeds → Plugins → Cloudflare Bypass:
-
-- **Plugin**: enable/disable the plugin globally
-- **FlareSolverr URL**: address of your FlareSolverr instance (default: `http://localhost:8191`)
-- **Max timeout**: maximum wait time in milliseconds (default: `60000`)
-- **Test Feed Fetch**: enter any feed URL and click "Test Fetch" to verify FlareSolverr can bypass Cloudflare for that URL
+- **Finds the blocked feeds by itself**: a quick request shows whether a feed is behind a Cloudflare challenge, and only those go through FlareSolverr
+- **Choice per feed**: always or never use FlareSolverr, set in the feed editor
+- **Three connection modes**: reuse the clearance cookies, keep a browser session open, or a fresh browser each time
+- **Tries again** when a challenge isn't solved, with growing delays and a longer timeout
+- **Tests and statistics** in the settings: connection test, test fetch for any address, a scan of every subscribed feed, counts per feed
+- **Usable by other plugins**, see [the API](#for-plugin-developers-inter-plugin-api)
 
 ## Usage
 
-1. Right-click a feed → Edit → set FlareSolverr mode to "Always bypass via FlareSolverr".
-2. If FlareSolverr returns a challenge page, the plugin retries once after 3s using the persistent session. If it still fails, a warning is logged to the Event Log.
+Nothing to do per feed in the default mode. To force or forbid FlareSolverr for one feed: right-click it, Edit feed, and pick an option under **Cloudflare Bypass**. **Scan Now** in the settings lists which feeds answer with a challenge.
+
+## Configuration
+
+In Preferences → Feeds → Cloudflare Bypass. Settings are per Tiny Tiny RSS user.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Mode | Auto-detect | Auto-detect Cloudflare, only the feeds chosen in the feed editor, all feeds, or disabled |
+| Connection mode | Cookie passthrough | **Cookie passthrough** sends the stored clearance cookies along, **Persistent session** keeps a browser open in FlareSolverr (100 to 200 MB), **Stateless** starts a fresh one each time |
+| Max timeout | 60000 ms | How long FlareSolverr may take for a page |
+| Max concurrent | 2 | FlareSolverr requests at the same time, 0 for no limit |
+| FlareSolverr URL | `http://localhost:8191` | Must be reachable from the Tiny Tiny RSS server or container |
+| Per-feed sessions | off | A browser session for each feed instead of a shared one |
+| Retry on transient failure | on | Try again when a request fails or the challenge isn't solved |
+| Anonymous usage counter | on | See [Good to know](#good-to-know) |
+| Retry count, base delay, delay factor | 5, 1 s, 2 | Waits 1, 2, 4, 8 and 16 seconds |
+
+## Good to know
+
+- **Nothing happens until the settings are saved once**, even if the FlareSolverr URL shown is already right.
+- **The usage counter is on by default.** Each solved feed downloads a tiny file from this repo's GitHub releases, which feeds the "challenges solved" badge. GitHub sees the server's IP address, as with any download; no feed or address is sent. It can be turned off in the settings.
+- **Feeds with a login or password are never sent to FlareSolverr**, which can't log in to them.
+- **`localhost` inside a container is the container itself.** With Docker, use the FlareSolverr container's name, such as `http://flaresolverr:8191`.
+- **FlareSolverr has no password.** Keep it off the internet.
+- **Not every challenge can be solved.** That part is up to FlareSolverr; the feed then keeps its old articles and Tiny Tiny RSS shows its usual error.
 
 ## Troubleshooting
 
 If feeds are still failing:
 
-1. Check FlareSolverr is reachable via **Health Check** in plugin settings.
-2. Check the **Event Log** for `fu_cloudflare:` warning messages.
-3. Use the **feed debugger** at Verbose level (`?debug=1` in URL) to see `fu_cloudflare:` log lines.
-4. Click **Reset Session** to create a fresh browser context on FlareSolverr.
-5. Increase **Max timeout** if the PoW computation takes longer (try 120000ms).
-6. Check FlareSolverr logs: `docker logs flaresolverr`.
+1. Press **Test Connection** in the settings to see if FlareSolverr can be reached.
+2. Try the feed's address in **Test Feed Fetch**: it shows every step.
+3. Run `php update.php --update-feed <id> --log-level 1` and look for the `fu_cloudflare:` lines.
+4. Press **Reset Session** (persistent session mode) to start a new browser in FlareSolverr.
+5. Raise **Max timeout** if the challenge takes longer, for example to 120000 ms.
+6. If every request is counted as **Ratelimited**, an update was killed halfway and its slot is still taken: delete `fu_cloudflare_semaphore` from the server's temporary folder.
+7. Look at FlareSolverr's own log: `docker logs flaresolverr`.
 
 ## For Plugin Developers: Inter-Plugin API
 
@@ -78,10 +99,10 @@ if ($fu_cloudflare && method_exists($fu_cloudflare, 'is_flaresolverr_enabled') &
     if ($result !== false && !$fu_cloudflare->is_cloudflare_challenge($result)) {
         // $result is the fetched body, bypassed via FlareSolverr if needed
     } else {
-        // still blocked or fu_cloudflare unavailable: fall back to your own normal fetch
+        // still blocked or fu_cloudflare unavailable: fall back to a normal fetch
     }
 } else {
-    // fu_cloudflare not installed/enabled: fall back to your own normal fetch
+    // fu_cloudflare not installed/enabled: fall back to a normal fetch
 }
 ```
 
@@ -100,7 +121,7 @@ Available methods:
   Useful to decide whether it's worth calling `fetch_url_via_flaresolverr()` at all.
 - **`is_cloudflare_challenge(string $data): bool`**: checks whether a response body looks
   like an unsolved Cloudflare challenge page. Use it on the result of
-  `fetch_url_via_flaresolverr()` (or your own fetch) to tell a real response apart from a
+  `fetch_url_via_flaresolverr()` (or another fetch) to tell a real response apart from a
   block page.
 
 ## Version History
@@ -113,15 +134,20 @@ Available methods:
 | **v3.5** | `6a70aa5` → `6cf5ccb` | UI card layout, per-feed challenge counters, help tooltips, URL validation, JSON save response, Notify.close fixes, session reset creates new session |
 | **v3.6** | `f57fe92` → | inter-plugin API: `is_flaresolverr_enabled()`, `is_url_cloudflare_challenged()`, `fetch_url_via_flaresolverr()`, public `is_cloudflare_challenge()` so other plugins can reuse the FlareSolverr connection |
 
-## Development
+## Build
 
-CI runs `php -l` on PHP 8.2 to 8.4, `composer validate`, `node --check init.js` and actionlint. Locally:
+Nothing to build. The tests need PHP with curl, and Node for the syntax check:
 
 ```
 php -l init.php && node --check init.js
+php tests/plugin_test.php
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+CI runs these on PHP 8.2 to 8.4, `composer validate`, actionlint and shellcheck, and a smoke test in a real Tiny Tiny RSS (`tests/smoke_test.sh`): it saves the settings, tests, scans and updates feeds, with stand-ins for Cloudflare and FlareSolverr.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and [ACCESSIBILITY.md](ACCESSIBILITY.md). Security problems go through [SECURITY.md](SECURITY.md), privately.
 
 ## Acknowledgments
 
